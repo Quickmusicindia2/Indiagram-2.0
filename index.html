@@ -883,13 +883,13 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
 #navProfileTab.active::after { display: none; }
 </style>
 <style id="qg-settings-top-ui">
-  #settings .card { border-radius:18px !important; overflow:hidden !important; box-shadow:0 2px 14px rgba(0,0,0,.06) !important; border:1px solid #efefef !important; }
-  #settings .row { padding:14px 12px !important; border-bottom:1px solid #f2f2f2 !important; display:flex; align-items:center !important; justify-content:space-between !important; gap:10px !important; font-size:14.5px !important; }
-  #settings .row.hidden { display:none !important; }
-  #settings .row:last-of-type { border-bottom:none !important; }
-  #settings .row:active { background:#fafafa !important; }
-  #settings .row .btn2 { border-radius:10px !important; font-weight:600 !important; padding:8px 14px !important; min-width:72px !important; }
-  #settings .title-bar { position:sticky !important; top:0 !important; z-index:5 !important; padding:12px !important; font-weight:800 !important; font-size:17px !important; }
+  #settings .card, #settingsAccount .card, #settingsAbout .card { border-radius:18px !important; overflow:hidden !important; box-shadow:0 2px 14px rgba(0,0,0,.06) !important; border:1px solid #efefef !important; }
+  #settings .row, #settingsAccount .row, #settingsAbout .row { padding:14px 12px !important; border-bottom:1px solid #f2f2f2 !important; display:flex; align-items:center !important; justify-content:space-between !important; gap:10px !important; font-size:14.5px !important; }
+  #settings .row.hidden, #settingsAccount .row.hidden, #settingsAbout .row.hidden { display:none !important; }
+  #settings .row:last-of-type, #settingsAccount .row:last-of-type, #settingsAbout .row:last-of-type { border-bottom:none !important; }
+  #settings .row:active, #settingsAccount .row:active, #settingsAbout .row:active { background:#fafafa !important; }
+  #settings .row .btn2, #settingsAccount .row .btn2, #settingsAbout .row .btn2 { border-radius:10px !important; font-weight:600 !important; padding:8px 14px !important; min-width:72px !important; }
+  #settings .title-bar, #settingsAccount .title-bar, #settingsAbout .title-bar { position:sticky !important; top:0 !important; z-index:5 !important; padding:12px !important; font-weight:800 !important; font-size:17px !important; }
   .title-bar { font-weight:800 !important; }
   .card { border-radius:16px !important; }
   .btn { border-radius:12px !important; font-weight:700 !important; }
@@ -1478,14 +1478,14 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
 <section id="settings" class="screen">
   <div class="title-bar"><div style="display:flex;align-items:center;gap:12px"><button class="h-btn" onclick="go('profile')" style="display:flex;align-items:center;justify-content:center;padding:4px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button><span style="font-size:18px;font-weight:700">Settings and privacy</span></div></div>
   <div class="card">
-    <div id="prioritySupportRow" class="row hidden" style="background:rgba(0,149,246,0.08);border-radius:10px;margin-bottom:6px;gap:10px">
-      <div style="min-width:0;flex:1">
-        <b style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:14.5px">⚡ Priority VIP Support <span class="qg-creator-tag" style="margin-left:0">24/7</span></b>
-        <div id="prioritySupportSub" class="xs muted">Direct 1-on-1 support chat with Admin</div>
+    <div class="row" style="cursor:pointer" onclick="go('settingsAccount')">
+      <div>
+        <b>👤 Account</b>
+        <div class="xs muted">VIP Support, Privacy, Trust Shield, Blocked, Disable &amp; Delete</div>
       </div>
-      <button id="prioritySupportBtn" type="button" class="btn qg-btn-blue" style="flex-shrink:0" onclick="openPrioritySupportChat()">Chat Now</button>
+      <button type="button" class="btn2" onclick="event.stopPropagation();go('settingsAccount')">Open ›</button>
     </div>
-    <div class="row" style="background:rgba(0,149,246,0.08);border:1px solid rgba(0,149,246,0.28);border-radius:12px;padding:10px 12px;margin-bottom:8px">
+    <div class="row" style="background:rgba(0,149,246,0.08);border:1px solid rgba(0,149,246,0.28);border-radius:12px;padding:10px 12px;margin:8px 0">
       <div>
         <b>📤 Share IndiaGram App</b>
         <div class="xs muted">Invite friends with direct APK &amp; Web Download link</div>
@@ -1499,14 +1499,42 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
       </div>
       <button class="btn2" onclick="openVerifiedPlansModal()">View Plans</button>
     </div>
+    <div class="row"><span>Appearance (Theme)</span><button id="themeToggleBtn" type="button" class="btn2" onclick="toggleAppTheme()">☀️ Light Mode</button></div>
+    <div class="row"><span>Report a problem</span><button class="btn2" onclick="reportPrompt()">Report</button></div>
+    <div class="row"><span>📦 Archive</span><button class="btn2" onclick="openArchive()">Open</button></div>
+    <div class="row"><span>Close Friends 💚</span><button class="btn2" onclick="qgOpenCloseFriends()">Manage</button></div>
+    <div class="row"><span>Saved Collections 📁</span><button class="btn2" onclick="qgOpenCollections()">View</button></div>
+    <div class="row"><span>QR / Nametag 📷</span><button class="btn2" onclick="qgShowQR()">Show</button></div>
+    <div class="row" style="cursor:pointer" onclick="go('settingsAbout')">
+      <div>
+        <span>ℹ️ About</span>
+        <div class="xs muted">Privacy Policy, Terms, Data Deletion &amp; App Version</div>
+      </div>
+      <button type="button" class="btn2" onclick="event.stopPropagation();go('settingsAbout')">Open ›</button>
+    </div>
+    <button class="btn btn-danger" style="margin-top:14px" onclick="logout()">Log out</button>
+  </div>
+</section>
+
+<!-- Settings -> Account -->
+<section id="settingsAccount" class="screen">
+  <div class="title-bar"><div style="display:flex;align-items:center;gap:12px"><button class="h-btn" onclick="go('settings')" style="display:flex;align-items:center;justify-content:center;padding:4px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button><span style="font-size:18px;font-weight:700">Account</span></div></div>
+  <div class="card">
+    <div id="prioritySupportRow" class="row hidden" style="background:rgba(0,149,246,0.08);border-radius:10px;margin-bottom:6px;gap:10px">
+      <div style="min-width:0;flex:1">
+        <b style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:14.5px">⚡ Priority VIP Support <span class="qg-creator-tag" style="margin-left:0">24/7</span></b>
+        <div id="prioritySupportSub" class="xs muted">Direct 1-on-1 support chat with Admin</div>
+      </div>
+      <button id="prioritySupportBtn" type="button" class="btn qg-btn-blue" style="flex-shrink:0" onclick="openPrioritySupportChat()">Chat Now</button>
+    </div>
+    <div class="row"><span>Account privacy</span><button id="privacyToggleBtn" class="btn2 active-state" onclick="togglePrivacy()">Private 🔒</button></div>
     <div class="row">
       <div>
-        <span>🛡 Identity & Trust Shield</span>
-        <div class="xs muted">Verification status & account protection</div>
+        <span>🛡 Identity &amp; Trust Shield</span>
+        <div class="xs muted">Verification status &amp; account protection</div>
       </div>
       <button class="btn2" onclick="openIdentityShieldModal()">Check</button>
     </div>
-    <div class="row"><span>Account privacy</span><button id="privacyToggleBtn" class="btn2 active-state" onclick="togglePrivacy()">Private 🔒</button></div>
     <div class="row">
       <div>
         <span>⏸️ Deactivation or deletion</span>
@@ -1514,20 +1542,20 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
       </div>
       <button class="btn2" onclick="openAccountControlModal()">Manage</button>
     </div>
-    <div class="row"><span>Appearance (Theme)</span><button id="themeToggleBtn" type="button" class="btn2" onclick="toggleAppTheme()">☀️ Light Mode</button></div>
     <div class="row"><span>Blocked accounts</span><button class="btn2" onclick="showBlocked()">Manage</button></div>
+    <button id="disableAccountQuickBtn" class="btn" style="margin-top:14px;background:rgba(245,158,11,0.14);color:#b45309;border:1px solid rgba(245,158,11,0.45)" onclick="openAccountControlModal('disable')">Temporarily Disable Account</button>
+    <button id="deleteAccountBtn" class="btn" style="margin-top:8px;background:rgba(220,38,38,0.12);color:#dc2626;border:1px solid rgba(220,38,38,0.45)" onclick="openAccountControlModal('delete')">Delete Account Permanently</button>
+  </div>
+</section>
+
+<!-- Settings -> About -->
+<section id="settingsAbout" class="screen">
+  <div class="title-bar"><div style="display:flex;align-items:center;gap:12px"><button class="h-btn" onclick="go('settings')" style="display:flex;align-items:center;justify-content:center;padding:4px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button><span style="font-size:18px;font-weight:700">About</span></div></div>
+  <div class="card">
     <div class="row"><span>Privacy Policy</span><a href="https://quickmusicindia2.github.io/Quickgram-2.0/privacy-policy.html" target="_blank" class="btn2" style="text-decoration:none">View ↗</a></div>
     <div class="row"><span>Terms of Service</span><a href="https://quickmusicindia2.github.io/Quickgram-2.0/terms.html" target="_blank" class="btn2" style="text-decoration:none">View ↗</a></div>
     <div class="row"><span>Data Deletion Policy</span><a href="https://quickmusicindia2.github.io/Quickgram-2.0/delete-account.html" target="_blank" class="btn2" style="text-decoration:none">View ↗</a></div>
-    <div class="row"><span>Report a problem</span><button class="btn2" onclick="reportPrompt()">Report</button></div>
-    <div class="row"><span>📦 Archive</span><button class="btn2" onclick="openArchive()">Open</button></div>
-    <div class="row"><span>Close Friends 💚</span><button class="btn2" onclick="qgOpenCloseFriends()">Manage</button></div>
-    <div class="row"><span>Saved Collections 📁</span><button class="btn2" onclick="qgOpenCollections()">View</button></div>
-    <div class="row"><span>QR / Nametag 📷</span><button class="btn2" onclick="qgShowQR()">Show</button></div>
     <div class="row"><span>Version</span><b>3.3.4</b></div>
-    <button class="btn btn-danger" style="margin-top:14px" onclick="logout()">Log out</button>
-    <button id="disableAccountQuickBtn" class="btn" style="margin-top:10px;background:rgba(245,158,11,0.14);color:#b45309;border:1px solid rgba(245,158,11,0.45)" onclick="openAccountControlModal('disable')">Temporarily Disable Account</button>
-    <button id="deleteAccountBtn" class="btn" style="margin-top:8px;background:rgba(220,38,38,0.12);color:#dc2626;border:1px solid rgba(220,38,38,0.45)" onclick="openAccountControlModal('delete')">Delete Account Permanently</button>
   </div>
 </section>
 </main>

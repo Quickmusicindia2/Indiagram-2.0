@@ -871,7 +871,7 @@ window.go = id => {
   if (id === 'profile') loadProfile();
   if (id === 'notifications') { loadRequests(); loadActivity(); }
   if (id === 'reels') loadReels();
-  if (id === 'settings') { syncSubscriptionUI(); }
+  if (id === 'settings' || id === 'settingsAccount') { syncSubscriptionUI(); }
   if (typeof window.qgRefreshIncomingVisibility === 'function') window.qgRefreshIncomingVisibility();
 };
 
