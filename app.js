@@ -6844,7 +6844,7 @@ function bindChatMetaStream(chatId, baseName = '') {
     const pref = prefs[chatId] || {};
     activeChatMeta.theme = pref.theme || '';
     activeChatMeta.nickname = pref.nickname || '';
-    if ($('messages')) $('messages').style.background = pref.theme || '';
+    applyChatThemeToDom(pref.theme || '');
     if (pref.nickname && $('chatTitle')) $('chatTitle').textContent = pref.nickname;
   }).catch(() => {});
 }
@@ -6853,7 +6853,7 @@ window.openChat = (otherUid, otherName, otherPhoto = '') => {
   activeChatId = [user.uid, otherUid].sort().join('_');
   activeChatMeta = { isGroup: false, otherUid, name: otherName, members: [user.uid, otherUid], theme: 'default', nickname: '' };
   cancelChatMessageReply();
-  if ($('messages')) $('messages').style.background = '';
+  applyChatThemeToDom('');
   $('chatTitle').textContent = otherName;
   checkUserVerifiedById(otherUid).then(isV => {
     if (activeChatMeta.otherUid === otherUid && $('chatTitle') && !activeChatMeta.nickname) {
@@ -6885,7 +6885,7 @@ window.openGroupChat = (groupId, groupName, members = []) => {
   activeChatId = groupId;
   activeChatMeta = { isGroup: true, otherUid: '', name: groupName, members, theme: 'default', nickname: '' };
   cancelChatMessageReply();
-  if ($('messages')) $('messages').style.background = '';
+  applyChatThemeToDom('');
   $('chatTitle').textContent = groupName;
   $('chatSubtitle').textContent = `${members.length} members • Group Video Call ready`;
   $('chatHeaderAvatar').textContent = '👥';
@@ -6905,7 +6905,7 @@ window.closeChat = () => {
   chatVanishMode = false;
   $('vanishModeBanner')?.classList.add('hidden');
   $('chatTypingIndicator')?.classList.add('hidden');
-  if ($('messages')) $('messages').style.background = '';
+  applyChatThemeToDom('');
   if ($('messageText')) { $('messageText').value = ''; $('messageText').placeholder = 'Message...'; }
   syncChatInputBarState();
   if (chatUnsub) { chatUnsub(); chatUnsub = null; }
@@ -7158,26 +7158,133 @@ window.sendQuickSavedReply = async () => {
   });
 };
 
+const CHAT_WALLPAPER_PRESETS = [
+  {
+    key: 'preset:tiranga',
+    label: 'Tiranga Silk',
+    previewBg: 'linear-gradient(160deg,#ffe0bd 0%,#fffdf8 50%,#c6f0d0 100%)',
+    svgDataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd9b3"/><stop offset="50%" stop-color="#fffcf5"/><stop offset="100%" stop-color="#bfeccb"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#g)"/><path d="M0 320 Q360 190 720 340 T1080 280 L1080 0 L0 0 Z" fill="#ff9933" opacity="0.22"/><path d="M0 1620 Q360 1480 720 1630 T1080 1560 L1080 1920 L0 1920 Z" fill="#138808" opacity="0.20"/><circle cx="540" cy="960" r="240" fill="none" stroke="#1e3a8a" stroke-width="4" opacity="0.09"/><circle cx="540" cy="960" r="180" fill="none" stroke="#1e3a8a" stroke-width="2.5" stroke-dasharray="12 14" opacity="0.09"/></svg>`)}`
+  },
+  {
+    key: 'preset:nebula',
+    label: 'Cosmic Aurora',
+    previewBg: 'linear-gradient(155deg,#0f0c29 0%,#302b63 52%,#6d28d9 100%)',
+    svgDataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><defs><radialGradient id="a1" cx="25%" cy="25%" r="65%"><stop offset="0%" stop-color="#9333ea" stop-opacity="0.55"/><stop offset="100%" stop-color="#0b0d1f" stop-opacity="0"/></radialGradient><radialGradient id="a2" cx="80%" cy="75%" r="65%"><stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.45"/><stop offset="100%" stop-color="#0b0d1f" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="#090b1a"/><rect width="1080" height="1920" fill="url(#a1)"/><rect width="1080" height="1920" fill="url(#a2)"/><g fill="#ffffff" opacity="0.55"><circle cx="180" cy="240" r="3"/><circle cx="840" cy="310" r="4"/><circle cx="620" cy="520" r="2.5"/><circle cx="290" cy="790" r="3.5"/><circle cx="910" cy="980" r="3"/><circle cx="440" cy="1260" r="2.5"/><circle cx="150" cy="1520" r="4"/><circle cx="760" cy="1680" r="3"/></g></svg>`)}`
+  },
+  {
+    key: 'preset:doodle',
+    label: 'Dark Doodle',
+    previewBg: 'linear-gradient(160deg,#0b141a 0%,#13222c 100%)',
+    svgDataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><defs><pattern id="dp" width="270" height="270" patternUnits="userSpaceOnUse"><g fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.16"><path d="M50 55h46a14 14 0 0 1 14 14v22a14 14 0 0 1-14 14H66l-16 14v-14a14 14 0 0 1-14-14V69a14 14 0 0 1 14-14z"/><path d="M195 75c0-11 9-19 19-19 7 0 13 4 16 10 3-6 9-10 16-10 10 0 19 8 19 19 0 19-35 37-35 37s-35-18-35-37z"/><polygon points="75,180 83,197 102,200 88,213 91,232 75,223 59,232 62,213 48,200 67,197"/><circle cx="215" cy="205" r="22"/><circle cx="215" cy="205" r="8"/></g></pattern></defs><rect width="1080" height="1920" fill="#0b141a"/><rect width="1080" height="1920" fill="url(#dp)"/></svg>`)}`
+  },
+  {
+    key: 'preset:sunset',
+    label: 'Sunset Rose',
+    previewBg: 'linear-gradient(160deg,#ff9a9e 0%,#fecfef 48%,#ffdde1 100%)',
+    svgDataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff8a7a"/><stop offset="45%" stop-color="#fbc2eb"/><stop offset="100%" stop-color="#a6c1ee"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#sg)"/><circle cx="540" cy="680" r="210" fill="#fff7ed" opacity="0.32"/><path d="M0 1240 Q270 1120 540 1220 T1080 1180 L1080 1920 L0 1920 Z" fill="#ffffff" opacity="0.22"/><path d="M0 1440 Q320 1340 640 1440 T1080 1400 L1080 1920 L0 1920 Z" fill="#ffffff" opacity="0.20"/></svg>`)}`
+  }
+];
+
+function applyChatThemeToDom(themeVal = '') {
+  const box = $('messages');
+  if (!box) return;
+  const val = String(themeVal || '').trim();
+  if (!val) {
+    box.style.background = '';
+    box.style.backgroundImage = '';
+    box.style.backgroundSize = '';
+    box.style.backgroundPosition = '';
+    box.style.backgroundRepeat = '';
+    return;
+  }
+  const preset = CHAT_WALLPAPER_PRESETS.find(p => p.key === val);
+  const imgUrl = preset ? preset.svgDataUrl : ((val.startsWith('http') || val.startsWith('data:image/')) ? val : '');
+  if (imgUrl) {
+    box.style.background = '#0b101b';
+    box.style.backgroundImage = `linear-gradient(rgba(10,12,18,0.16),rgba(10,12,18,0.16)), url("${imgUrl.replace(/"/g, '%22')}")`;
+    box.style.backgroundSize = 'cover';
+    box.style.backgroundPosition = 'center center';
+    box.style.backgroundRepeat = 'no-repeat';
+  } else {
+    box.style.backgroundImage = '';
+    box.style.backgroundSize = '';
+    box.style.backgroundPosition = '';
+    box.style.backgroundRepeat = '';
+    box.style.background = val;
+  }
+}
+
 window.openChatDetailsModal = () => {
   $('cdTitle').textContent = activeChatMeta.name || 'Chat Details';
+  const curTheme = activeChatMeta.theme || '';
+  const presetCards = CHAT_WALLPAPER_PRESETS.map(p => {
+    const activeBorder = curTheme === p.key ? '2px solid #0095f6' : '1px solid var(--line)';
+    return `<button type="button" onclick="applyChatThemeColor('${p.key}')" style="border:${activeBorder};border-radius:12px;padding:0;overflow:hidden;cursor:pointer;background:none;text-align:center">
+      <div style="height:68px;background:${p.previewBg}"></div>
+      <div class="xs" style="padding:5px 4px;font-weight:700;color:var(--txt)">${esc(p.label)}</div>
+    </button>`;
+  }).join('');
+
   $('chatDetailsBody').innerHTML = `
     <div class="ig-sheet-top">
       <button class="ig-qcard" onclick="$('chatDetailsModal').classList.remove('show');startCall('audio')"><span class="ico">📞</span><span>Audio Call</span></button>
       <button class="ig-qcard" onclick="$('chatDetailsModal').classList.remove('show');startCall('video')"><span class="ico">📹</span><span>Video Call</span></button>
       <button class="ig-qcard" onclick="$('chatDetailsModal').classList.remove('show');openNewChatComposer()"><span class="ico">👥</span><span>New Group</span></button>
     </div>
+
+    <div style="margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:13.5px">🎨 Chat Wallpapers &amp; Theme</b>
+      <span class="xs muted">Best fit: 1080×1920 px</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+      ${presetCards}
+    </div>
+
     <div class="ig-mlist">
+      <div class="ig-mitem" onclick="$('chatWallpaperInput')?.click()"><span>🖼️</span><span>Custom Wallpaper (From Gallery)</span></div>
       <div class="ig-mitem" onclick="applyChatThemeColor('#1a1026')"><span>🎨</span><span>Theme: Midnight Purple</span></div>
       <div class="ig-mitem" onclick="applyChatThemeColor('#0e221b')"><span>🌿</span><span>Theme: Emerald Dark</span></div>
-      <div class="ig-mitem" onclick="applyChatThemeColor('')"><span>🔄</span><span>Theme: Default</span></div>
+      <div class="ig-mitem" onclick="applyChatThemeColor('')"><span>🔄</span><span>Reset Default Wallpaper</span></div>
       <div class="ig-mitem" onclick="setChatNickname()"><span>✏️</span><span>Set Nickname</span></div>
     </div>`;
   $('chatDetailsModal').classList.add('show');
 };
 
+window.handleChatWallpaperSelect = event => {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = async () => {
+      // Portrait 1080x1920 center-crop for crisp full-screen chat wallpaper fit
+      const targetW = 1080, targetH = 1920;
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(targetW / img.width, targetH / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      const dx = (targetW - drawW) / 2;
+      const dy = (targetH - drawH) / 2;
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+      let finalVal = dataUrl;
+      try {
+        finalVal = await uploadDataUrlToCloudflare(dataUrl, `chat-wall-${Date.now()}.jpg`);
+      } catch (_) {}
+      await window.applyChatThemeColor(finalVal);
+      if (typeof window.qgToast === 'function') window.qgToast('Custom wallpaper applied ✓');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+};
+
 window.applyChatThemeColor = async bg => {
-  const box = $('messages');
-  if (box) box.style.background = bg || '';
+  applyChatThemeToDom(bg || '');
   activeChatMeta.theme = bg || '';
   if (activeChatId) await setChatPref(activeChatId, { theme: bg || '' });
   $('chatDetailsModal')?.classList.remove('show');

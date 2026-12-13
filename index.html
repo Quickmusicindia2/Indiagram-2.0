@@ -1437,6 +1437,7 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
     <div id="chatReplyBar" class="qg-reply-bar hidden" style="margin:0 0 6px"><span id="chatReplyTxt">Replying...</span><button type="button" style="background:none;border:0;color:var(--txt);font-weight:800;cursor:pointer" onclick="cancelChatMessageReply()">✕</button></div>
     <input type="file" id="chatPhotoInput" accept="image/*,video/*" class="hidden" onchange="sendChatPhoto(event)">
     <input type="file" id="chatCameraFallbackInput" accept="image/*" capture="environment" class="hidden" onchange="sendChatPhoto(event)">
+    <input type="file" id="chatWallpaperInput" accept="image/*" class="hidden" onchange="handleChatWallpaperSelect(event)">
     <div id="chatVoiceRecBar" class="chat-voice-rec-bar hidden">
       <div style="display:flex;align-items:center;gap:8px">
         <span class="chat-rec-dot"></span>

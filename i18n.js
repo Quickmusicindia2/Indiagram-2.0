@@ -200,6 +200,23 @@ const EN_TO_HI = {
   'Typing...': 'लिख रहे हैं...',
   'Active now • Tap for info': 'अभी सक्रिय • जानकारी के लिए टैप करें',
   'Chat Details': 'चैट विवरण',
+  'Tap for details': 'विवरण के लिए टैप करें',
+  'Offline • Tap for details': 'ऑफ़लाइन • विवरण के लिए टैप करें',
+  '● Active now': '● अभी सक्रिय',
+  '📹 Started a video call': '📹 वीडियो कॉल शुरू की',
+  '📞 Started an audio call': '📞 ऑडियो कॉल शुरू की',
+  '📹 Started a video call with the group': '📹 ग्रुप में वीडियो कॉल शुरू की',
+  '📞 Started an audio call with the group': '📞 ग्रुप में ऑडियो कॉल शुरू की',
+  'Call ended': 'कॉल समाप्त',
+  '🎨 Chat Wallpapers & Theme': '🎨 चैट वॉलपेपर व थीम',
+  'Best fit: 1080×1920 px': 'सही साइज़: 1080×1920 px',
+  'Custom Wallpaper (From Gallery)': 'कस्टम वॉलपेपर (गैलरी से)',
+  'Theme: Midnight Purple': 'थीम: मिडनाइट पर्पल',
+  'Theme: Emerald Dark': 'थीम: एमराल्ड डार्क',
+  'Reset Default Wallpaper': 'डिफ़ॉल्ट वॉलपेपर रीसेट करें',
+  'Set Nickname': 'निकनेम सेट करें',
+  'Audio Call': 'ऑडियो कॉल',
+  'New Group': 'नया ग्रुप',
   'Vanish Mode': 'वैनिश मोड',
   'Video Call': 'वीडियो कॉल',
   'Calling...': 'कॉल हो रही है...',
@@ -317,6 +334,13 @@ function translateDynamicString(raw) {
   }
   if ((m = trimmed.match(/^Current Status:\s*(.+)$/i))) {
     return s.replace(trimmed, `वर्तमान स्थिति: ${translateDynamicString(m[1])}`);
+  }
+  if ((m = trimmed.match(/^Active\s+(\d+\s*[smhd]|just now)\s+ago\s*•\s*Tap for details$/i))) {
+    const unit = m[1].replace('s', ' सेकंड').replace('m', ' मिनट').replace('h', ' घंटे').replace('d', ' दिन');
+    return s.replace(trimmed, `${unit} पहले सक्रिय • विवरण के लिए टैप करें`);
+  }
+  if ((m = trimmed.match(/^•\s*Tap for details$/i))) {
+    return s.replace(trimmed, '• विवरण के लिए टैप करें');
   }
   return s;
 }
