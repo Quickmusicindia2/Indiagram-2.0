@@ -8896,6 +8896,8 @@ window.openIdentityShieldModal = async (targetUid = '') => {
 const PLAY_STORE_COMPLIANT_VERIFICATION = true;
 
 window.openVerifiedPlansModal = async () => {
+  const modalTitle = $('verifiedPlansModal')?.querySelector('.sheet b');
+  if (modalTitle) modalTitle.textContent = '✓ IndiaGram Subscription Plans';
   let d = {};
   if (user) {
     try {
@@ -13134,10 +13136,48 @@ window.addEventListener('beforeinstallprompt', e => {
 function getQuickgramPublicBaseUrl() {
   const href = String(window.location.href || '');
   if (!href || /^(capacitor:|file:|https?:\/\/(localhost|127\.0\.0\.1|10\.|192\.168\.))/i.test(href)) {
-    return 'https://quickmusicindia2.github.io/Quickgram-2.0/';
+    return 'https://quickmusicindia2.github.io/Indiagram-2.0/';
   }
   return `${window.location.origin}${window.location.pathname}`;
 }
+
+window.openLegalPage = async (localPath, externalUrl, title = 'Legal Info') => {
+  const modal = $('verifiedPlansModal');
+  const body = $('verifiedPlansBody');
+  const titleEl = modal?.querySelector('.sheet b');
+  if (titleEl) titleEl.textContent = title;
+  if (!modal || !body) {
+    window.open(externalUrl || localPath, '_blank');
+    return;
+  }
+  body.innerHTML = `<div class="muted small" style="padding:20px;text-align:center">Loading ${esc(title)}...</div>`;
+  modal.classList.add('show');
+  try {
+    let htmlText = '';
+    const res = await fetch(localPath).catch(() => null);
+    if (res && res.ok) htmlText = await res.text();
+    else {
+      const extRes = await fetch(externalUrl).catch(() => null);
+      if (extRes && extRes.ok) htmlText = await extRes.text();
+    }
+    if (htmlText) {
+      const docParsed = new DOMParser().parseFromString(htmlText, 'text/html');
+      const wrap = docParsed.querySelector('.wrap') || docParsed.body;
+      body.innerHTML = `
+        <div style="max-height:66vh;overflow-y:auto;padding-right:4px;line-height:1.55;font-size:13.5px">
+          ${wrap ? wrap.innerHTML : ''}
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <a href="${esc(externalUrl)}" target="_blank" rel="noopener" class="btn2" style="flex:1;text-align:center;text-decoration:none">Open Web Link ↗</a>
+          <button type="button" class="btn" style="flex:1" onclick="$('verifiedPlansModal').classList.remove('show')">Close</button>
+        </div>`;
+    } else {
+      body.innerHTML = `<div class="muted small" style="padding:16px">Could not load inline preview. <a href="${esc(externalUrl)}" target="_blank" rel="noopener">Open in Browser ↗</a></div>`;
+    }
+  } catch (_) {
+    body.innerHTML = `<div class="muted small" style="padding:16px"><a href="${esc(externalUrl)}" target="_blank" rel="noopener">Open ${esc(title)} ↗</a></div>`;
+  }
+};
 
 window.getQuickgramAppShareUrl = () => {
   const base = getQuickgramPublicBaseUrl();
