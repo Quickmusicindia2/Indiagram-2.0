@@ -53,7 +53,7 @@ const EN_TO_HI = {
   'Share IndiaGram App': 'IndiaGram ऐप साझा करें',
   'Invite friends with direct APK & Web Download link': 'सीधे APK व वेब डाउनलोड लिंक से दोस्तों को आमंत्रित करें',
   'Share Link': 'लिंक साझा करें',
-  'Get Verified Plans': 'सत्यापित प्लान',
+  'Subscription Plans': 'सदस्यता प्लान',
   'Standard Account': 'सामान्य अकाउंट',
   'View Plans': 'प्लान देखें',
   'Appearance (Theme)': 'दिखावट (थीम)',
@@ -119,7 +119,7 @@ const EN_TO_HI = {
   'Deleting account...': 'अकाउंट हटाया जा रहा है...',
 
   // Verified Plans & Insights
-  '✓ IndiaGram Verified Plans': '✓ IndiaGram सत्यापित प्लान',
+  '✓ IndiaGram Subscription Plans': '✓ IndiaGram सदस्यता प्लान',
   'Free Review': 'निःशुल्क समीक्षा',
   'Starter Verified Badge': 'स्टार्टर सत्यापित बैज',
   'Free Application': 'निःशुल्क आवेदन',
