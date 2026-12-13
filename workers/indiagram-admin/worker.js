@@ -180,6 +180,7 @@ function renderAdminHtml() {
       <input id="loginEmail" class="field" type="email" placeholder="Admin email" value="${ADMIN_EMAIL}">
       <input id="loginPass" class="field" type="password" placeholder="Password">
       <button type="button" class="btn" style="width:100%;padding:10px" onclick="adminEmailLogin()">Sign In</button>
+      <button type="button" class="btn btn-ghost" style="width:100%;padding:9px;margin-top:8px" onclick="adminForgotPassword()">Forgot Password? (Reset via Email)</button>
       <div id="loginMsg" class="muted" style="color:#fca5a5;margin-top:10px"></div>
     </section>
 
@@ -199,7 +200,7 @@ function renderAdminHtml() {
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import { getFirestore, collection, doc, getDocs, updateDoc, deleteDoc, addDoc, query, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     const ADMIN_UID = "${ADMIN_UID}";
@@ -268,11 +269,34 @@ function renderAdminHtml() {
     };
 
     window.adminEmailLogin = async () => {
-      $("loginMsg").textContent = "";
+      const msgEl = $("loginMsg");
+      msgEl.style.color = "#fca5a5";
+      msgEl.textContent = "";
       try {
         await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value);
       } catch (e) {
-        $("loginMsg").textContent = e.message;
+        msgEl.textContent = e.message;
+      }
+    };
+
+    window.adminForgotPassword = async () => {
+      const msgEl = $("loginMsg");
+      const email = ($("loginEmail")?.value || "").trim().toLowerCase();
+      msgEl.style.color = "#fca5a5";
+      if (!email) {
+        msgEl.textContent = "Please enter your admin email first.";
+        return;
+      }
+      if (email !== ADMIN_EMAIL) {
+        msgEl.textContent = "Password reset here is restricted to admin email (" + ADMIN_EMAIL + ").";
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        msgEl.style.color = "#86efac";
+        msgEl.textContent = "✓ Password reset link sent to " + email + " (check inbox & spam folder).";
+      } catch (e) {
+        msgEl.textContent = e.message;
       }
     };
 
