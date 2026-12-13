@@ -350,7 +350,7 @@ window.submitCreateAccountModal = async () => {
       email: emailVal,
       bio: '',
       website: '',
-      isPrivate: true,
+      isPrivate: false,
       createdAt: serverTimestamp()
     });
     window.closeCreateAccountModal();
@@ -412,7 +412,7 @@ window.authAction = async () => {
         email: loginEmail,
         bio: '',
         website: '',
-        isPrivate: true,
+        isPrivate: false,
         createdAt: serverTimestamp()
       });
     } else {
@@ -547,7 +547,7 @@ async function ensureUser() {
       photoURL: user.photoURL || '',
       bio: '',
       website: '',
-      isPrivate: true,
+      isPrivate: false,
       createdAt: serverTimestamp()
     });
   } else {
@@ -4186,7 +4186,7 @@ async function loadProfile() {
   if (await enforceBanLockoutIfNeeded(d)) return;
   const name = d.displayName || user.displayName || 'Member';
   const photo = d.photoURL || user.photoURL || '';
-  const isPrivate = d.isPrivate !== false;
+  const isPrivate = d.isPrivate === true;
   const uname = d.username ? d.username : '';
   const selfVerActive = isAccountBadgeActive(d);
   const selfTier = getAccountVerifiedTier(d);
@@ -4277,7 +4277,7 @@ window.openUserProfile = async uid => {
     const name = ud.displayName || 'Member';
     const topUname = ud.username ? '@' + ud.username : name;
     viewedUserName = name;
-    const targetIsPrivate = ud.isPrivate !== false;
+    const targetIsPrivate = ud.isPrivate === true;
     $('upHeaderName').textContent = topUname + (targetIsPrivate ? ' 🔒' : '');
     const viewedVerActive = isAccountBadgeActive(ud);
     const viewedTier = getAccountVerifiedTier(ud);
@@ -4491,7 +4491,7 @@ window.openSeeAllSuggestedModal = () => {
               <div class="xs muted">${esc(subLbl)}</div>
             </div>
           </div>
-          <button type="button" class="btn qg-btn-blue" data-priv="${s.isPrivate !== false ? '1' : '0'}" style="padding:7px 14px;font-size:12.5px" onclick="event.stopPropagation();toggleSuggestedFollowBtn('${s.uid}', ${!!s.followsYou}, this)">${btnText}</button>
+          <button type="button" class="btn qg-btn-blue" data-priv="${s.isPrivate === true ? '1' : '0'}" style="padding:7px 14px;font-size:12.5px" onclick="event.stopPropagation();toggleSuggestedFollowBtn('${s.uid}', ${!!s.followsYou}, this)">${btnText}</button>
         </div>`;
       }).join('')
     : '<div class="muted small" style="text-align:center;padding:20px">No more suggestions right now.</div>';
@@ -4562,7 +4562,7 @@ async function buildSuggestedForYouHtml(followingIdsArr = []) {
           <div class="qg-sug-av" onclick="openUserProfile('${s.uid}')">${avHtml}</div>
           <div class="qg-sug-name" onclick="openUserProfile('${s.uid}')">${esc(s.label)}${verifiedBadgeHtml(isAccountBadgeActive(s), true, s.uid)}</div>
           <div class="qg-sug-mutual">${stackHtml}<span>${esc(mutualTxt)}</span></div>
-          <button type="button" class="qg-sug-follow-btn" data-priv="${s.isPrivate !== false ? '1' : '0'}" onclick="toggleSuggestedFollowBtn('${s.uid}', ${!!s.followsYou}, this)">${btnText}</button>
+          <button type="button" class="qg-sug-follow-btn" data-priv="${s.isPrivate === true ? '1' : '0'}" onclick="toggleSuggestedFollowBtn('${s.uid}', ${!!s.followsYou}, this)">${btnText}</button>
         </div>`;
     }).join('');
 
@@ -4691,7 +4691,7 @@ async function loadExplore() {
     usersSnap.docs.forEach(u => {
       const ud = u.data() || {};
       cacheUserVerification(u.id, ud);
-      if (ud.isPrivate === false && !blockedSet.has(u.id)) {
+      if (ud.isPrivate !== true && !ud.isDeactivated && !blockedSet.has(u.id)) {
         publicUsers.set(u.id, ud);
       }
     });
@@ -5469,7 +5469,7 @@ window.togglePrivacy = async () => {
   try {
     const uRef = doc(db, 'users', user.uid);
     const snap = await getDoc(uRef);
-    const currentPrivate = snap.data()?.isPrivate !== false;
+    const currentPrivate = snap.data()?.isPrivate === true;
     await updateDoc(uRef, { isPrivate: !currentPrivate });
     await loadProfile();
   } catch (e) { alert(e.message); }
@@ -5478,7 +5478,7 @@ window.togglePrivacy = async () => {
 window.followUser = async uid => {
   try {
     const [meSnap, targetSnap] = await Promise.all([getDoc(doc(db, 'users', user.uid)), getDoc(doc(db, 'users', uid))]);
-    const targetIsPrivate = targetSnap.data()?.isPrivate !== false;
+    const targetIsPrivate = targetSnap.data()?.isPrivate === true;
     if (!targetIsPrivate) {
       await setDoc(doc(db, 'users', uid, 'followers', user.uid), { uid: user.uid, createdAt: serverTimestamp() });
       await setDoc(doc(db, 'users', user.uid, 'following', uid), { uid, createdAt: serverTimestamp() });
@@ -6330,7 +6330,7 @@ async function loadChats() {
       getDocs(collection(db, 'users', user.uid, 'followers'))
     ]);
     const md = meSnap.data() || {};
-    const myIsPublic = md.isPrivate === false;
+    const myIsPublic = md.isPrivate !== true;
     if ($('inboxUsernameHdr')) $('inboxUsernameHdr').textContent = md.username ? `@${md.username}` : (md.displayName || 'Messages');
 
     const followingIds = new Set(followingSnap.docs.map(d => d.id));
@@ -11021,7 +11021,7 @@ window.showAboutAccount = async uid => {
       <div class="muted small">${esc(d.bio || '')}</div>
     </div>
     <div class="row"><span>📅 Date joined</span><b>${joined}</b></div>
-    <div class="row"><span>🔒 Account status</span><b>${d.isPrivate !== false ? 'Private' : 'Public'}</b></div>`;
+    <div class="row"><span>🔒 Account status</span><b>${d.isPrivate === true ? 'Private' : 'Public'}</b></div>`;
   $('postInfoModal').classList.add('show');
 };
 
