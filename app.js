@@ -553,6 +553,21 @@ async function ensureUser() {
   } else {
     const uData = s.data() || {};
     if (await enforceBanLockoutIfNeeded(uData)) return false;
+    if (uData.isDeactivated) {
+      try {
+        await updateDoc(r, {
+          isDeactivated: false,
+          deactivatedAt: 0,
+          deactivatedReason: '',
+          reactivatedAt: Date.now()
+        });
+        deactivatedUsersSet.delete(user.uid);
+        setTimeout(() => {
+          if (typeof window.qgToast === 'function') window.qgToast('Welcome back! Your account has been reactivated ✓');
+          else alert('✓ Welcome back! Your IndiaGram account has been reactivated.');
+        }, 650);
+      } catch (_) {}
+    }
     if (user.email && !uData.email) {
       await updateDoc(r, { email: user.email });
     }
@@ -867,6 +882,75 @@ window.logout = async () => {
   await signOut(auth);
 };
 
+window.openAccountControlModal = (focusMode = 'both') => {
+  const body = $('accountControlBody');
+  if (!body) return;
+  const disableBorder = focusMode === 'disable' ? '2px solid #f59e0b' : '1px solid var(--line)';
+  const deleteBorder = focusMode === 'delete' ? '2px solid #dc2626' : '1px solid rgba(220,38,38,0.35)';
+  body.innerHTML = `
+    <div class="small muted" style="margin-bottom:12px">Choose whether to temporarily disable your IndiaGram account or permanently delete it, just like Instagram.</div>
+
+    <div class="card" style="margin:0 0 12px;padding:12px;border:${disableBorder}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+        <b>⏸️ Deactivate account</b>
+        <span class="xs" style="background:rgba(245,158,11,0.14);color:#b45309;padding:2px 8px;border-radius:999px;font-weight:700">Temporary</span>
+      </div>
+      <div class="xs muted" style="margin-bottom:8px;line-height:1.45">Deactivating your account is temporary. Your profile, posts, reels, and stories will be hidden until you log back in to reactivate anytime.</div>
+      <select id="deactivateReasonSelect" class="field" style="margin-bottom:8px;font-size:13px">
+        <option value="Just need a break">Reason: Just need a break</option>
+        <option value="Too busy / distracting">Reason: Too busy / distracting</option>
+        <option value="Privacy concerns">Reason: Privacy concerns</option>
+        <option value="Want to remove something">Reason: Want to remove something</option>
+        <option value="Other">Reason: Something else</option>
+      </select>
+      <button type="button" id="confirmDisableAccountBtn" class="btn" style="background:#f59e0b;color:#111827;font-weight:700" onclick="disableMyAccountTemporarily()">Temporarily Disable Account</button>
+    </div>
+
+    <div class="card" style="margin:0;padding:12px;border:${deleteBorder}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+        <b style="color:#dc2626">🗑️ Delete account</b>
+        <span class="xs" style="background:rgba(220,38,38,0.12);color:#dc2626;padding:2px 8px;border-radius:999px;font-weight:700">Permanent</span>
+      </div>
+      <div class="xs muted" style="margin-bottom:10px;line-height:1.45">Deleting your account is permanent. When you delete your IndiaGram account, your profile, photos, reels, stories, and login access will be permanently removed.</div>
+      <button type="button" id="modalDeleteAccountBtn" class="btn" style="background:#dc2626;color:#fff;font-weight:700" onclick="deleteMyAccountPermanently()">Delete Account Permanently</button>
+    </div>
+  `;
+  $('accountControlModal')?.classList.add('show');
+};
+
+window.disableMyAccountTemporarily = async () => {
+  const currentUser = auth.currentUser;
+  if (!currentUser) return;
+  if (!confirm('Temporarily disable your IndiaGram account? Your profile and content will be hidden from everyone until you log back in.')) return;
+
+  const btn = $('confirmDisableAccountBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Disabling account...';
+  }
+  const reason = ($('deactivateReasonSelect')?.value || 'Just need a break').trim();
+
+  try {
+    await updateDoc(doc(db, 'users', currentUser.uid), {
+      isDeactivated: true,
+      deactivatedAt: Date.now(),
+      deactivatedReason: reason
+    });
+    $('accountControlModal')?.classList.remove('show');
+    await logout();
+    const msgEl = $('authMsg');
+    if (msgEl) msgEl.textContent = 'Account temporarily disabled. Log back in anytime to reactivate it.';
+    alert('✓ Your account is now temporarily disabled. Whenever you want to reopen it, simply log back in!');
+  } catch (e) {
+    alert(e?.message || 'Could not disable account right now. Please try again.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Temporarily Disable Account';
+    }
+  }
+};
+
 window.deleteMyAccountPermanently = async () => {
   const currentUser = auth.currentUser;
   if (!currentUser) return;
@@ -916,6 +1000,7 @@ window.deleteMyAccountPermanently = async () => {
     await deleteDoc(doc(db, 'users', uid));
     await deleteUser(currentUser);
 
+    $('accountControlModal')?.classList.remove('show');
     try { await GoogleAuth.signOut(); } catch (_) {}
     try { localStorage.clear(); } catch (_) {}
     alert('✓ Your IndiaGram account and profile data have been permanently deleted.');
@@ -3439,6 +3524,9 @@ async function loadStories() {
         list.push({ id: d.id, ...data });
       });
     }
+    const uidSet = new Set(list.map(st => st.authorId).filter(Boolean));
+    await Promise.all([...uidSet].map(aid => checkUserVerifiedById(aid)));
+    list = list.filter(st => !deactivatedUsersSet.has(st.authorId));
     list.sort((a, b) => (a.expiresAt || 0) - (b.expiresAt || 0));
     const map = new Map();
     list.forEach(st => {
@@ -4172,6 +4260,21 @@ window.openUserProfile = async uid => {
       getDoc(doc(db, 'followRequests', uid + '_' + user.uid)).catch(() => ({ exists: () => false }))
     ]);
     const ud = uSnap.exists() ? uSnap.data() : {};
+    if (!uSnap.exists() || ud.isDeactivated) {
+      $('upHeaderName').textContent = 'IndiaGram User';
+      $('upName').textContent = ud.isDeactivated ? 'Account Disabled' : 'User Not Found';
+      $('upBio').textContent = '';
+      $('upLink')?.classList.add('hidden');
+      $('upAvatar').textContent = 'I';
+      $('upFollowerCount').textContent = '0';
+      $('upFollowingCount').textContent = '0';
+      $('upPostCount').textContent = '0';
+      $('upMsgBtn')?.classList.add('hidden');
+      $('upFollowWrap').innerHTML = '';
+      $('upHighlightsBar')?.classList.add('hidden');
+      $('upPosts').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:36px 16px"><div style="font-size:30px;margin-bottom:8px">⏸️</div><b>Account Temporarily Disabled</b><div class="muted small" style="margin-top:4px">This account is currently disabled by its owner.</div></div>';
+      return;
+    }
     const name = ud.displayName || 'Member';
     const topUname = ud.username ? '@' + ud.username : name;
     viewedUserName = name;
@@ -4412,7 +4515,7 @@ async function buildSuggestedForYouHtml(followingIdsArr = []) {
 
     const candidates = uSnap.docs
       .map(d => ({ uid: d.id, ...d.data() }))
-      .filter(u => u.uid !== user.uid && !followingSet.has(u.uid) && !blockedSet.has(u.uid) && !dismissedSet.has(u.uid));
+      .filter(u => u.uid !== user.uid && !u.isDeactivated && !followingSet.has(u.uid) && !blockedSet.has(u.uid) && !dismissedSet.has(u.uid));
 
     if (!candidates.length) return '';
 
@@ -4515,8 +4618,9 @@ async function loadFeed() {
     setTimeout(() => { docs.forEach(d => migrateOldPostToCloudflare(d.id, d.data())); }, 1500);
     const authorIds = [...new Set(mixed.map(m => m.data.authorId).filter(Boolean))];
     await Promise.all(authorIds.map(aid => checkUserVerifiedById(aid)));
+    const visibleMixed = mixed.filter(m => !deactivatedUsersSet.has(m.data.authorId));
     const [htmlList, sugHtml] = await Promise.all([
-      Promise.all(mixed.map(async m => {
+      Promise.all(visibleMixed.map(async m => {
         if (m.kind === 'reel') {
           const likeSnap = await getDoc(doc(db, 'reels', m.id, 'likes', user.uid));
           return feedReelHtml(m.id, m.data, likeSnap.exists());
@@ -5334,6 +5438,7 @@ window.searchUsers = async () => {
   const filtered = usersSnap.docs.filter(x => {
     if (x.id === user.uid || blockedSet.has(x.id)) return false;
     const ud = x.data();
+    if (ud.isDeactivated) return false;
     const dName = (ud.displayName || '').toLowerCase();
     const uName = (ud.username || '').toLowerCase();
     return dName.includes(qtext) || uName.includes(qtext) || (cleanQuery && uName.includes(cleanQuery));
@@ -8457,6 +8562,7 @@ function esc(s) {
 
 const QUICKGRAM_ADMIN_UID = "IWXhMlb9M2YxyTYIcv3gmlvwVFA2";
 let verifiedUsersCache = new Map();
+const deactivatedUsersSet = new Set();
 
 function isCurrentUserAdmin() {
   return !!user && user.uid === QUICKGRAM_ADMIN_UID;
@@ -8523,6 +8629,8 @@ function hasVerifiedPlanAccess(uData = currentUserPlanData) {
 
 async function cacheUserVerification(uid, uData) {
   if (!uid) return false;
+  if (uData?.isDeactivated) deactivatedUsersSet.add(uid);
+  else deactivatedUsersSet.delete(uid);
   const tier = getAccountVerifiedTier(uData);
   const active = !!tier;
   verifiedUsersCache.set(uid, active);
@@ -8537,6 +8645,8 @@ async function checkUserVerifiedById(uid) {
   try {
     const s = await getDoc(doc(db, 'users', uid));
     const uData = s.exists() ? s.data() : {};
+    if (uData?.isDeactivated) deactivatedUsersSet.add(uid);
+    else deactivatedUsersSet.delete(uid);
     const tier = getAccountVerifiedTier(uData);
     const active = !!tier;
     verifiedUsersCache.set(uid, active);
@@ -11724,6 +11834,11 @@ async function loadReels() {
 
     const reelAuthorIds = [...new Set(docs.map(d => d.data().authorId).filter(Boolean))];
     await Promise.all(reelAuthorIds.map(aid => checkUserVerifiedById(aid)));
+    docs = docs.filter(d => !deactivatedUsersSet.has(d.data().authorId));
+    if (!docs.length) {
+      list.innerHTML = `<div style="height:75vh;display:grid;place-items:center;text-align:center;padding:24px"><div><div style="font-size:42px;margin-bottom:10px">🎬</div><b>${currentReelFilter === 'friends' ? 'No Friends Reels Yet' : 'No Reels Yet'}</b><p class="muted small">Tap ＋ at the top-left to share a Reel!</p></div></div>`;
+      return;
+    }
     if (currentReelFilter === 'all') {
       const BOOST_SEC = 72 * 3600;
       docs.sort((a, b) => {

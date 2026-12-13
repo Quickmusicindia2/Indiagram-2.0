@@ -1552,6 +1552,13 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
       <button class="btn2" onclick="openIdentityShieldModal()">Check</button>
     </div>
     <div class="row"><span>Account privacy</span><button id="privacyToggleBtn" class="btn2 active-state" onclick="togglePrivacy()">Private 🔒</button></div>
+    <div class="row">
+      <div>
+        <span>⏸️ Deactivation or deletion</span>
+        <div class="xs muted">Temporarily disable or permanently delete account</div>
+      </div>
+      <button class="btn2" onclick="openAccountControlModal()">Manage</button>
+    </div>
     <div class="row"><span>Appearance (Theme)</span><button id="themeToggleBtn" type="button" class="btn2" onclick="toggleAppTheme()">☀️ Light Mode</button></div>
     <div class="row"><span>Blocked accounts</span><button class="btn2" onclick="showBlocked()">Manage</button></div>
     <div class="row"><span>Privacy Policy</span><a href="https://quickmusicindia2.github.io/Quickgram-2.0/privacy-policy.html" target="_blank" class="btn2" style="text-decoration:none">View ↗</a></div>
@@ -1564,7 +1571,8 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
     <div class="row"><span>QR / Nametag 📷</span><button class="btn2" onclick="qgShowQR()">Show</button></div>
     <div class="row"><span>Version</span><b>3.3.4</b></div>
     <button class="btn btn-danger" style="margin-top:14px" onclick="logout()">Log out</button>
-    <button id="deleteAccountBtn" class="btn" style="margin-top:10px;background:rgba(220,38,38,0.12);color:#dc2626;border:1px solid rgba(220,38,38,0.45)" onclick="deleteMyAccountPermanently()">Delete Account Permanently</button>
+    <button id="disableAccountQuickBtn" class="btn" style="margin-top:10px;background:rgba(245,158,11,0.14);color:#b45309;border:1px solid rgba(245,158,11,0.45)" onclick="openAccountControlModal('disable')">Temporarily Disable Account</button>
+    <button id="deleteAccountBtn" class="btn" style="margin-top:8px;background:rgba(220,38,38,0.12);color:#dc2626;border:1px solid rgba(220,38,38,0.45)" onclick="openAccountControlModal('delete')">Delete Account Permanently</button>
   </div>
 </section>
 </main>
@@ -1618,6 +1626,16 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
       <button class="h-btn" onclick="$('verifiedPlansModal').classList.remove('show')">✕</button>
     </div>
     <div id="verifiedPlansBody"></div>
+  </div>
+</div>
+
+<div id="accountControlModal" class="modal" style="z-index:54" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="sheet">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <b>⏸️ Deactivation or Deletion</b>
+      <button class="h-btn" onclick="$('accountControlModal').classList.remove('show')">✕</button>
+    </div>
+    <div id="accountControlBody"></div>
   </div>
 </div>
 
