@@ -53,10 +53,33 @@ jobs:
 
       - name: Add Android & Apply Target SDK 35 + Manifest
         run: |
+          rm -rf android
           npx cap add android
-          cp -r res/* android/app/src/main/res/
-          cp MainActivity.java android/app/src/main/java/com/quickmusicindia/quickgram/MainActivity.java
+          if [ -f "google-services.json" ]; then
+            cp google-services.json android/app/google-services.json
+          fi
           npx cap sync android
+          cp AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp MainActivity.java android/app/src/main/java/com/quickmusicindia/quickgram/MainActivity.java
+          STRINGS_XML="android/app/src/main/res/values/strings.xml"
+          if [ -f "$STRINGS_XML" ] && ! grep -q "server_client_id" "$STRINGS_XML"; then
+            sed -i 's|</resources>|    <string name="server_client_id">1093661213076-tssqa0a18ehi4c3j8rv9rah1o8m54dfs.apps.googleusercontent.com</string>\n</resources>|' "$STRINGS_XML"
+          fi
+          if [ -f "assets/icon.png" ]; then
+            pip3 install --quiet pillow || pip install --quiet pillow || true
+            python3 - << 'PY' || true
+          from PIL import Image
+          import os
+          im = Image.open("assets/icon.png").convert("RGBA")
+          for folder, sz in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+            p = os.path.join("android/app/src/main/res", folder)
+            os.makedirs(p, exist_ok=True)
+            out = im.resize((sz, sz), Image.LANCZOS)
+            out.save(os.path.join(p, "ic_launcher.png"))
+            out.save(os.path.join(p, "ic_launcher_round.png"))
+            out.save(os.path.join(p, "ic_launcher_foreground.png"))
+          PY
+          fi
           npm run playstore:sdk35
 
       - name: Decode Release Keystore & Build Signed AAB
@@ -66,7 +89,7 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > android/app/indiagram-upload-key.jks
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/indiagram-upload-key.jks
           export RELEASE_KEYSTORE_PATH="$(pwd)/android/app/indiagram-upload-key.jks"
           cd android
           chmod +x gradlew
