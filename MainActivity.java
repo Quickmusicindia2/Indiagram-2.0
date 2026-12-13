@@ -78,8 +78,7 @@ public class MainActivity extends BridgeActivity {
             Manifest.permission.CAMERA,
             Manifest.permission.RECORD_AUDIO,
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.READ_CONTACTS
+            Manifest.permission.ACCESS_COARSE_LOCATION
         };
         for (String p : basePerms) {
             if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
@@ -90,8 +89,7 @@ public class MainActivity extends BridgeActivity {
             String[] android13Perms = new String[]{
                 Manifest.permission.POST_NOTIFICATIONS,
                 Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.READ_MEDIA_VIDEO,
-                Manifest.permission.READ_MEDIA_AUDIO
+                Manifest.permission.READ_MEDIA_VIDEO
             };
             for (String p : android13Perms) {
                 if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {

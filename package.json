@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "playstore:sdk35": "node scripts/apply-playstore-sdk35.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^6.2.0",

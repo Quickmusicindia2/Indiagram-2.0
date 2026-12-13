@@ -15,7 +15,6 @@
     <!-- Photos, Videos & Media Storage (Android 13+ and Android 12 & below) -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
@@ -29,7 +28,6 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Contacts & Nearby Bluetooth Devices (Call Audio Routing) -->
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <!-- FIXED: pehle yahan android:permission.BLUETOOTH_CONNECT likha tha (colon) - galat tha, isliye Bluetooth permission milta hi nahi tha -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -56,7 +54,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".MainActivity"

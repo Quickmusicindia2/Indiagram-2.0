@@ -1,7 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { GoogleAuth } from "@codetrix-studio/capacitor-google-auth";
 import { initializeApp } from "firebase/app";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithCredential, signInWithPopup, onAuthStateChanged, signOut, getRedirectResult, sendPasswordResetEmail } from "firebase/auth";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithCredential, signInWithPopup, onAuthStateChanged, signOut, getRedirectResult, sendPasswordResetEmail, deleteUser, EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where, orderBy, limit, serverTimestamp, updateDoc, deleteDoc, onSnapshot, arrayUnion, arrayRemove } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -865,6 +865,72 @@ window.logout = async () => {
   await setMyOnlinePresence(false);
   try { await GoogleAuth.signOut(); } catch (_) {}
   await signOut(auth);
+};
+
+window.deleteMyAccountPermanently = async () => {
+  const currentUser = auth.currentUser;
+  if (!currentUser) return;
+  if (!confirm('Permanently delete your IndiaGram account? Your profile, posts, stories, and login access will be deleted and cannot be undone.')) return;
+  if (!confirm('Final confirmation: Delete your IndiaGram account forever?')) return;
+
+  const btn = $('deleteAccountBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Deleting account...';
+  }
+
+  try {
+    const uid = currentUser.uid;
+    const lastSignInMs = Date.parse(currentUser.metadata?.lastSignInTime || '') || 0;
+    const needsFreshAuth = !lastSignInMs || (Date.now() - lastSignInMs > 4 * 60 * 1000);
+    const hasPasswordProvider = (currentUser.providerData || []).some(p => p.providerId === 'password');
+
+    if (needsFreshAuth) {
+      if (hasPasswordProvider && currentUser.email) {
+        const pwd = prompt('Security verification required. Enter your account password to confirm deletion:');
+        if (!pwd) return;
+        await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, pwd));
+      } else if (!Capacitor.isNativePlatform()) {
+        await reauthenticateWithPopup(currentUser, new GoogleAuthProvider());
+      } else {
+        alert('For your security, please tap "Log out", sign back in once, and then tap "Delete Account Permanently" immediately.');
+        return;
+      }
+    }
+
+    stopPresenceTracking();
+    await setMyOnlinePresence(false).catch(() => {});
+
+    // Best-effort cleanup of user-authored documents before removing auth user.
+    const ownCollections = ['posts', 'reels', 'stories'];
+    for (const colName of ownCollections) {
+      try {
+        const snap = await getDocs(query(collection(db, colName), where('authorId', '==', uid), limit(100)));
+        for (const d of snap.docs) {
+          await deleteDoc(doc(db, colName, d.id)).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    await deleteDoc(doc(db, 'notes', uid)).catch(() => {});
+    await deleteDoc(doc(db, 'users', uid));
+    await deleteUser(currentUser);
+
+    try { await GoogleAuth.signOut(); } catch (_) {}
+    try { localStorage.clear(); } catch (_) {}
+    alert('✓ Your IndiaGram account and profile data have been permanently deleted.');
+  } catch (e) {
+    if (e?.code === 'auth/requires-recent-login') {
+      alert('Security check expired. Please Log out, sign back in once, and try Delete Account Permanently again.');
+    } else {
+      alert(e?.message || 'Could not delete account right now. Please try again.');
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Delete Account Permanently';
+    }
+  }
 };
 
 function compressImage(file, maxDim, quality, cb) {
@@ -8589,6 +8655,8 @@ document.addEventListener('click', (e) => {
 });
 
 
+const PLAY_STORE_COMPLIANT_VERIFICATION = true;
+
 window.openVerifiedPlansModal = async () => {
   let d = {};
   if (user) {
@@ -8604,13 +8672,57 @@ window.openVerifiedPlansModal = async () => {
 
   const expText = activeTier
     ? ((d.verifiedUntil && d.verifiedUntil !== 'lifetime')
-        ? `Active until ${new Date(Number(d.verifiedUntil)).toLocaleDateString()} (${activeTier === 'creator_699' ? 'Creator Pro ₹699' : (d.verifiedPlan === 'starter_300_renewal' ? 'Starter ₹300' : 'Starter ₹99 intro')})`
-        : `Active (${activeTier === 'creator_699' ? 'Creator Pro ₹699' : 'Starter'})`)
-    : 'Not verified yet';
+        ? `Active until ${new Date(Number(d.verifiedUntil)).toLocaleDateString()} (${activeTier === 'creator_699' ? 'Creator Pro' : 'Starter Verified'})`
+        : `Active (${activeTier === 'creator_699' ? 'Creator Pro' : 'Verified'})`)
+    : (d.lastPaymentStatus === 'verification_requested' ? 'Creator Verification Application Pending Review' : 'Standard Account');
 
   const dismantleBtnHtml = activeTier
-    ? `<button type="button" class="btn btn-danger" style="margin-top:10px" onclick="dismantleVerifiedPlan()">Dismantle / Cancel Plan Anytime</button>`
+    ? `<button type="button" class="btn btn-danger" style="margin-top:10px" onclick="dismantleVerifiedPlan()">Remove / Cancel Verified Status</button>`
     : '';
+
+  if (PLAY_STORE_COMPLIANT_VERIFICATION) {
+    $('verifiedPlansBody').innerHTML = `
+      <div class="small muted" style="margin-bottom:12px">Current Status: <b>${esc(expText)}</b></div>
+
+      <div class="qg-plan-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <span class="qg-plan-badge-starter">Free Review</span>
+            <b style="font-size:15px;margin-left:6px">Starter Verified Badge</b>
+          </div>
+          <b style="font-size:14px;color:#0095f6">Free Application</b>
+        </div>
+        <div class="xs muted" style="margin-top:4px">Identity &amp; creator authenticity badge reviewed by IndiaGram team</div>
+        <ul class="qg-plan-features">
+          <li>✓ <b>Verified ✓ Badge</b> on Profile, Posts, Reels &amp; Chat</li>
+          <li>✓ <b>Account Trust &amp; Identity Shield</b> against impersonation</li>
+          <li>✓ <b>Bio Link &amp; Story Highlight Slot</b> for everyday creators</li>
+        </ul>
+        <button type="button" class="btn" onclick="activateVerifiedPlan('starter_free_review', 90, 'starter_99')">${d.lastPaymentStatus === 'verification_requested' ? 'Application Submitted ✓' : 'Apply for Starter Verification'}</button>
+      </div>
+
+      <div class="qg-plan-card" style="border-color:#0095f6">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <span class="qg-plan-badge-pro">Play Billing Ready</span>
+            <b style="font-size:15px;margin-left:6px">Creator Pro Program</b>
+          </div>
+          <b style="font-size:13px;color:#138808">Google Play Billing</b>
+        </div>
+        <div class="xs muted" style="margin-top:4px">Pro creator tools (paid tiers launch exclusively via Google Play Billing — zero external payment links)</div>
+        <ul class="qg-plan-features">
+          <li>🚀 <b>Verified ✓ + PRO Badge</b> across Feed, Reels &amp; Search</li>
+          <li>📈 <b>Reels &amp; Explore Discovery Tools</b> for creators</li>
+          <li>🗓️ <b>Scheduled Posts &amp; Drafts</b> for batch content</li>
+          <li>📊 <b>Creator Insights &amp; Broadcast Channels</b></li>
+        </ul>
+        <button type="button" class="btn" style="background:linear-gradient(90deg,#0095f6,#833ab4)" onclick="activateVerifiedPlan('creator_pro_review', 365, 'creator_699')">Request Creator Pro Review</button>
+      </div>
+      ${dismantleBtnHtml}
+    `;
+    $('verifiedPlansModal')?.classList.add('show');
+    return;
+  }
 
   $('verifiedPlansBody').innerHTML = `
     <div class="small muted" style="margin-bottom:12px">Current Status: <b>${esc(expText)}</b></div>
@@ -8913,6 +9025,38 @@ window.activateVerifiedPlan = async (planKey, days, tierKey = 'starter_99') => {
       $('verifiedPlansModal')?.classList.remove('show');
       await loadProfile();
       alert('✓ Admin plan activated!');
+      return;
+    } catch (e) {
+      alert(e.message);
+      return;
+    }
+  }
+
+  if (PLAY_STORE_COMPLIANT_VERIFICATION) {
+    try {
+      const reqTitle = isCreatorPro ? 'Creator Pro Free Verification Request' : 'Starter Verified Free Application';
+      await addDoc(collection(db, 'paymentSubmissions'), {
+        uid: user.uid,
+        userName: user.displayName || '',
+        userEmail: user.email || '',
+        upiIdUsed: 'FREE_REVIEW',
+        planKey,
+        days: Number(days),
+        tierKey,
+        amountRupees: 0,
+        planTitle: reqTitle,
+        utrNumber: 'CREATOR_REVIEW',
+        referenceNote: 'Play Store compliant creator verification review request',
+        screenshotData: '',
+        status: 'pending',
+        createdAt: serverTimestamp()
+      });
+      await updateDoc(doc(db, 'users', user.uid), {
+        lastPaymentStatus: 'verification_requested',
+        lastPaymentAmount: 0
+      });
+      $('verifiedPlansModal')?.classList.remove('show');
+      alert('✓ Creator verification request submitted for free team review! (Paid plans will be offered via Google Play Billing.)');
       return;
     } catch (e) {
       alert(e.message);
