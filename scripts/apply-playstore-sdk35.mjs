@@ -58,3 +58,45 @@ if (fs.existsSync(rootManifest) && fs.existsSync(appManifest)) {
   fs.copyFileSync(rootManifest, appManifest);
   console.log('Synced hardened AndroidManifest.xml');
 }
+
+// Inject Google OAuth Client IDs from GitHub Secrets / CI env into Capacitor Android assets & strings.xml
+const webClientId = (process.env.GOOGLE_WEB_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '').trim();
+const serverClientId = (process.env.GOOGLE_SERVER_CLIENT_ID || webClientId).trim();
+const androidClientId = (process.env.GOOGLE_ANDROID_CLIENT_ID || '').trim();
+
+for (const cfgPath of [
+  path.join(root, 'capacitor.config.json'),
+  path.join(androidDir, 'app', 'src', 'main', 'assets', 'capacitor.config.json')
+]) {
+  if (!fs.existsSync(cfgPath)) continue;
+  try {
+    const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+    cfg.plugins = cfg.plugins || {};
+    cfg.plugins.GoogleAuth = cfg.plugins.GoogleAuth || { scopes: ['profile', 'email'] };
+    if (webClientId) cfg.plugins.GoogleAuth.clientId = webClientId;
+    if (serverClientId) cfg.plugins.GoogleAuth.serverClientId = serverClientId;
+    if (androidClientId) cfg.plugins.GoogleAuth.androidClientId = androidClientId;
+    fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
+    console.log('Injected GoogleAuth secrets into', path.relative(root, cfgPath));
+  } catch (err) {
+    console.warn('Could not update', cfgPath, err.message);
+  }
+}
+
+const stringsPath = path.join(androidDir, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
+if (serverClientId && fs.existsSync(stringsPath)) {
+  let xml = fs.readFileSync(stringsPath, 'utf8');
+  if (/<string name="server_client_id">[\s\S]*?<\/string>/.test(xml)) {
+    xml = xml.replace(
+      /<string name="server_client_id">[\s\S]*?<\/string>/,
+      `<string name="server_client_id">${serverClientId}</string>`
+    );
+  } else {
+    xml = xml.replace(
+      '</resources>',
+      `    <string name="server_client_id">${serverClientId}</string>\n</resources>`
+    );
+  }
+  fs.writeFileSync(stringsPath, xml, 'utf8');
+  console.log('Synced server_client_id in strings.xml');
+}

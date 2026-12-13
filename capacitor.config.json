@@ -7,9 +7,9 @@
   "plugins": {
     "GoogleAuth": {
       "scopes": ["profile", "email"],
-      "clientId": "1093661213076-tssqa0a18ehi4c3j8rv9rah1o8m54dfs...",
-      "serverClientId": "1093661213076-tssqa0a18ehi4c3j8rv9rah1o8m54dfs...",
-      "androidClientId": "1093661213076-44k7v4aqk5skjdql980anv72pepl4fh6..."
+      "clientId": "",
+      "serverClientId": "",
+      "androidClientId": ""
     }
   }
 }
