@@ -285,7 +285,9 @@ const EN_TO_HI = {
   'This account has been banned by IndiaGram Administration.': 'यह अकाउंट IndiaGram प्रशासन द्वारा प्रतिबंधित कर दिया गया है।',
   'Account Temporarily Disabled': 'अकाउंट अस्थायी रूप से बंद है',
   'This account is currently disabled by its owner.': 'यह अकाउंट इसके मालिक द्वारा अस्थायी रूप से बंद किया गया है।',
-  'User Not Found': 'यूज़र नहीं मिला'
+  'User Not Found': 'यूज़र नहीं मिला',
+  'Converting video (720p • 30fps)... 🎬': 'वीडियो बदला जा रहा है (720p • 30fps)... 🎬',
+  'Converting 720p 30fps (H.265/H.264)...': '720p 30fps (H.265/H.264) में बदला जा रहा है...'
 };
 
 const SKIP_EXACT_IDS = new Set([

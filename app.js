@@ -3436,24 +3436,32 @@ window.publishStory = async () => {
     try { const composed = await renderStoryCanvasForPublish(); if (composed) finalStoryImage = composed; } catch (_) {}
     const storyImageUrl = (selectedStoryMediaType === 'image' && finalStoryImage) ? await uploadDataUrlToCloudflare(finalStoryImage, "story-" + Date.now() + ".jpg") : '';
     let finalVideoSrc = selectedStoryVideoData;
+    let finalStoryVideoFile = selectedStoryVideoFile;
+    let storyVideoExt = 'mp4';
     if (selectedStoryMediaType === 'video' && selectedStoryVideoFile) {
-      const needsRender = storyVidTrimStart > 0.2
-        || storyVidTrimEnd < (storyVidDuration - 0.3)
-        || Math.abs(storyVidSpeed - 1) > 0.05
-        || (selectedStoryFilterCss && selectedStoryFilterCss !== 'none')
-        || storyVideoMuted
-        || selectedStoryVideoFile.size > 4 * 1024 * 1024;
-      if (needsRender) {
-        if (prog) prog.textContent = 'Rendering video...';
-        try {
-          finalVideoSrc = await compressVideoToDataUrl(selectedStoryVideoFile, 30, storyVidTrimStart, storyVidTrimEnd, selectedStoryFilterCss, storyVidSpeed, storyVideoMuted, true);
-        } catch (_) {}
-      }
+      if (prog) prog.textContent = 'Converting 720p 30fps (H.265/H.264)...';
+      try {
+        const conv = await convertVideoFileForUpload(selectedStoryVideoFile, {
+          maxDurSec: 30,
+          startSec: storyVidTrimStart,
+          endSec: storyVidTrimEnd,
+          filterCss: selectedStoryFilterCss,
+          speed: storyVidSpeed,
+          muteOriginal: storyVideoMuted,
+          ignoreReelTransforms: true,
+          onProgress: pct => { if (prog) prog.textContent = `Encoding ${pct}%`; }
+        });
+        if (conv?.file) {
+          finalStoryVideoFile = conv.file;
+          storyVideoExt = conv.ext || 'mp4';
+          finalVideoSrc = conv.dataUrl || selectedStoryVideoData;
+        }
+      } catch (_) {}
     }
-    const storyVideoUrl = (selectedStoryMediaType === 'video' && finalVideoSrc)
-      ? (selectedStoryVideoFile && finalVideoSrc === selectedStoryVideoData
-          ? await uploadToCloudflare(selectedStoryVideoFile, "story-" + Date.now() + ".mp4").catch(() => uploadDataUrlToCloudflare(finalVideoSrc, "story-" + Date.now() + ".mp4"))
-          : await uploadDataUrlToCloudflare(finalVideoSrc, "story-" + Date.now() + ".mp4"))
+    const storyVideoUrl = (selectedStoryMediaType === 'video' && (finalStoryVideoFile || finalVideoSrc))
+      ? (finalStoryVideoFile
+          ? await uploadToCloudflare(finalStoryVideoFile, `story-${Date.now()}.${storyVideoExt}`).catch(() => uploadDataUrlToCloudflare(finalVideoSrc, `story-${Date.now()}.${storyVideoExt}`))
+          : await uploadDataUrlToCloudflare(finalVideoSrc, `story-${Date.now()}.${storyVideoExt}`))
       : '';
     await addDoc(collection(db, 'stories'), {
       authorId: user.uid,
@@ -7602,20 +7610,31 @@ window.sendChatPhoto = async event => {
   $('chatExtrasDrawer')?.classList.add('hidden');
 
   if (file.type.startsWith('video/')) {
-    if (typeof window.qgToast === 'function') window.qgToast('Sending video... 🎬');
+    if (typeof window.qgToast === 'function') window.qgToast('Converting video (720p • 30fps)... 🎬');
     try {
-      const ext = (file.name && file.name.includes('.')) ? file.name.split('.').pop() : 'mp4';
+      let uploadFile = file;
+      let ext = (file.name && file.name.includes('.')) ? file.name.split('.').pop() : 'mp4';
+      let codecUsed = 'Original';
+      try {
+        const conv = await convertVideoFileForUpload(file, { maxDurSec: 60, ignoreReelTransforms: true });
+        if (conv?.file) {
+          uploadFile = conv.file;
+          ext = conv.ext || 'mp4';
+          codecUsed = conv.codec || 'H.264';
+          if (typeof window.qgToast === 'function') window.qgToast(`Uploading ${codecUsed} 720p 30fps... ☁️`);
+        }
+      } catch (_) {}
       let videoUrl = '';
       try {
-        videoUrl = await uploadToCloudflare(file, `chat-vid-${Date.now()}.${ext}`);
+        videoUrl = await uploadToCloudflare(uploadFile, `chat-vid-${Date.now()}.${ext}`);
       } catch (_) {}
       if (!videoUrl) {
-        if (file.size <= 700 * 1024) {
+        if (uploadFile.size <= 700 * 1024) {
           videoUrl = await new Promise((res, rej) => {
             const r = new FileReader();
             r.onload = () => res(r.result);
             r.onerror = rej;
-            r.readAsDataURL(file);
+            r.readAsDataURL(uploadFile);
           });
         } else {
           alert('Video upload failed or file is too large offline. Please check internet connection.');
@@ -10198,21 +10217,72 @@ function bakeEditedPhotoToDataUrl(srcUrl) {
   });
 }
 
-function compressVideoToDataUrl(file, maxDurSec = 30, startSec = 0, endSec = 30, filterCss = 'none', speed = 1, muteOriginal = false, ignoreReelTransforms = false) {
+function getSupportedVideoUploadTargets() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+    return [{ mimeType: '', codec: 'H.264', ext: 'mp4', bps: 2400000 }];
+  }
+  const targets = [];
+  const hevcList = [
+    'video/mp4;codecs=hvc1.1.6.L93.B0,mp4a.40.2',
+    'video/mp4;codecs=hev1.1.6.L93.B0,mp4a.40.2',
+    'video/mp4;codecs=hevc,mp4a.40.2',
+    'video/mp4;codecs=hvc1',
+    'video/mp4;codecs=hev1',
+    'video/mp4;codecs=hevc',
+    'video/webm;codecs=hvc1,opus',
+    'video/webm;codecs=hevc,opus'
+  ];
+  for (const mime of hevcList) {
+    if (MediaRecorder.isTypeSupported(mime)) {
+      targets.push({ mimeType: mime, codec: 'H.265', ext: mime.startsWith('video/mp4') ? 'mp4' : 'webm', bps: 1800000 });
+    }
+  }
+  const h264List = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4;codecs=avc1.4d401f,mp4a.40.2',
+    'video/mp4;codecs=avc1,mp4a.40.2',
+    'video/mp4;codecs=h264,mp4a.40.2',
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm;codecs=h264,opus',
+    'video/webm;codecs=h264'
+  ];
+  for (const mime of h264List) {
+    if (MediaRecorder.isTypeSupported(mime)) {
+      targets.push({ mimeType: mime, codec: 'H.264', ext: mime.startsWith('video/mp4') ? 'mp4' : 'webm', bps: 2400000 });
+    }
+  }
+  const webmFallback = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+    ? 'video/webm;codecs=vp8,opus'
+    : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+  targets.push({ mimeType: webmFallback, codec: 'H.264-Fallback', ext: webmFallback.includes('webm') ? 'webm' : 'mp4', bps: 2200000 });
+  return targets;
+}
+
+function blobToDataUrl(blob) {
   return new Promise((resolve, reject) => {
-    const isTrimmed = startSec > 0.2 || (endSec > 0 && endSec < maxDurSec - 0.3);
-    const hasSpeed = Math.abs(speed - 1) > 0.05;
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function convertVideoFileForUpload(file, opts = {}) {
+  const {
+    maxDurSec = 30,
+    startSec = 0,
+    endSec = maxDurSec,
+    filterCss = 'none',
+    speed = 1,
+    muteOriginal = false,
+    ignoreReelTransforms = false,
+    onProgress = null
+  } = opts;
+
+  return new Promise((resolve, reject) => {
     const useRot = ignoreReelTransforms ? 0 : (reelStudioState.rotateDeg || 0);
     const useFlip = ignoreReelTransforms ? false : !!reelStudioState.flipH;
-    const useVignette = ignoreReelTransforms ? 0 : (reelStudioState.adj?.vignette || 0);
-    const hasTransform = useRot !== 0 || useFlip || useVignette > 0;
-    if (file.size <= 700 * 1024 && !isTrimmed && !hasSpeed && !hasTransform && !muteOriginal && (!filterCss || filterCss === 'none')) {
-      const r = new FileReader();
-      r.onload = () => resolve(r.result);
-      r.onerror = reject;
-      r.readAsDataURL(file);
-      return;
-    }
     const url = URL.createObjectURL(file);
     const vid = document.createElement('video');
     vid.src = url;
@@ -10221,17 +10291,23 @@ function compressVideoToDataUrl(file, maxDurSec = 30, startSec = 0, endSec = 30,
     vid.playbackRate = speed || 1;
     vid.onloadedmetadata = () => {
       const actualEnd = Math.min(vid.duration || 10, endSec || maxDurSec, startSec + maxDurSec);
-      const dur = Math.max(1, actualEnd - startSec);
-      const scale = Math.min(1, 720 / Math.max(vid.videoWidth || 720, 1));
+      const dur = Math.max(0.5, actualEnd - startSec);
+      const rawW = vid.videoWidth || 720;
+      const rawH = vid.videoHeight || 1280;
+      const rotSwap = (useRot % 180) !== 0;
+      const effW = rotSwap ? rawH : rawW;
+      const effH = rotSwap ? rawW : rawH;
+      // 720p cap: short side <= 720px, long side <= 1280px, even dimensions for H.265/H.264 encoders
+      const scale = Math.min(1, 720 / Math.max(1, Math.min(effW, effH)), 1280 / Math.max(1, Math.max(effW, effH)));
+      const baseW = Math.max(2, Math.round((rawW * scale) / 2) * 2);
+      const baseH = Math.max(2, Math.round((rawH * scale) / 2) * 2);
       const canvas = document.createElement('canvas');
-      const rotated = useRot % 180 !== 0;
-      const baseW = Math.round((vid.videoWidth || 360) * scale);
-      const baseH = Math.round((vid.videoHeight || 640) * scale);
-      canvas.width = rotated ? baseH : baseW;
-      canvas.height = rotated ? baseW : baseH;
+      canvas.width = rotSwap ? baseH : baseW;
+      canvas.height = rotSwap ? baseW : baseH;
       const ctx = canvas.getContext('2d');
 
-      const stream = canvas.captureStream(20);
+      const TARGET_FPS = 30;
+      const stream = canvas.captureStream(TARGET_FPS);
       if (!muteOriginal) {
         try {
           const vidStream = vid.captureStream ? vid.captureStream() : (vid.mozCaptureStream ? vid.mozCaptureStream() : null);
@@ -10247,21 +10323,52 @@ function compressVideoToDataUrl(file, maxDurSec = 30, startSec = 0, endSec = 30,
         } catch (_) {}
       }
 
-      const outDur = dur / Math.max(0.5, speed || 1);
-      const targetBits = Math.min(1200000, Math.floor((1536 * 1024 * 8) / Math.max(outDur, 1)));
-      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
-      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: targetBits });
+      const targets = getSupportedVideoUploadTargets();
+      let rec = null;
+      let chosen = targets[targets.length - 1];
+      for (const candidate of targets) {
+        try {
+          const recOpts = candidate.mimeType
+            ? { mimeType: candidate.mimeType, videoBitsPerSecond: candidate.bps }
+            : { videoBitsPerSecond: candidate.bps };
+          rec = new MediaRecorder(stream, recOpts);
+          chosen = candidate;
+          break;
+        } catch (_) {}
+      }
+      if (!rec) {
+        URL.revokeObjectURL(url);
+        reject(new Error('Video encoding not supported on this browser.'));
+        return;
+      }
+
       const chunks = [];
       rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      rec.onstop = () => {
+      rec.onstop = async () => {
         URL.revokeObjectURL(url);
-        const blob = new Blob(chunks, { type: 'video/webm' });
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
+        const blobType = rec.mimeType || chosen.mimeType || 'video/mp4';
+        const blob = new Blob(chunks, { type: blobType });
+        if (!blob.size) {
+          reject(new Error('Encoded video is empty'));
+          return;
+        }
+        const outExt = blobType.includes('mp4') ? 'mp4' : (chosen.ext || 'mp4');
+        const outFile = new File([blob], `indiagram-720p30-${Date.now()}.${outExt}`, { type: blobType });
+        const dataUrl = blob.size <= 3 * 1024 * 1024 ? await blobToDataUrl(blob).catch(() => '') : '';
+        resolve({
+          file: outFile,
+          blob,
+          dataUrl,
+          codec: chosen.codec,
+          mimeType: blobType,
+          ext: outExt,
+          width: canvas.width,
+          height: canvas.height,
+          fps: TARGET_FPS
+        });
       };
 
+      const outDur = dur / Math.max(0.5, speed || 1);
       let raf;
       const drawFrame = () => {
         if (vid.paused || vid.ended || vid.currentTime >= actualEnd) {
@@ -10276,25 +10383,52 @@ function compressVideoToDataUrl(file, maxDurSec = 30, startSec = 0, endSec = 30,
         ctx.drawImage(vid, -baseW / 2, -baseH / 2, baseW, baseH);
         ctx.restore();
         const pct = Math.min(100, Math.round(((vid.currentTime - startSec) / dur) * 100));
-        if ($('reelMediaStatus')) $('reelMediaStatus').textContent = `Rendering ${Math.max(0, pct)}%`;
+        if (typeof onProgress === 'function') onProgress(Math.max(0, pct), chosen.codec);
+        if ($('reelMediaStatus')) $('reelMediaStatus').textContent = `Encoding ${chosen.codec} 720p • ${Math.max(0, pct)}%`;
         raf = requestAnimationFrame(drawFrame);
       };
 
-      vid.onended = () => { cancelAnimationFrame(raf); if (rec.state !== 'inactive') rec.stop(); };
-      vid.currentTime = startSec;
-      vid.onseeked = () => {
+      let started = false;
+      const beginEncode = () => {
+        if (started) return;
+        started = true;
         vid.onseeked = null;
         rec.start(250);
-        vid.play().then(drawFrame).catch(err => { URL.revokeObjectURL(url); reject(err); });
+        vid.play().then(drawFrame).catch(async err => {
+          if (!vid.muted) {
+            try {
+              vid.muted = true;
+              await vid.play();
+              drawFrame();
+              return;
+            } catch (_) {}
+          }
+          URL.revokeObjectURL(url);
+          reject(err);
+        });
       };
+      vid.onended = () => { cancelAnimationFrame(raf); if (rec.state !== 'inactive') rec.stop(); };
+      if (startSec <= 0.05) {
+        beginEncode();
+      } else {
+        vid.onseeked = beginEncode;
+        vid.currentTime = startSec;
+        setTimeout(beginEncode, 400);
+      }
       setTimeout(() => {
         if (!vid.paused) vid.pause();
         cancelAnimationFrame(raf);
         if (rec.state !== 'inactive') rec.stop();
-      }, outDur * 1000 + 800);
+      }, outDur * 1000 + 1000);
     };
     vid.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read video file.')); };
   });
+}
+
+async function compressVideoToDataUrl(file, maxDurSec = 30, startSec = 0, endSec = 30, filterCss = 'none', speed = 1, muteOriginal = false, ignoreReelTransforms = false) {
+  const conv = await convertVideoFileForUpload(file, { maxDurSec, startSec, endSec, filterCss, speed, muteOriginal, ignoreReelTransforms });
+  if (conv.dataUrl) return conv.dataUrl;
+  return blobToDataUrl(conv.blob);
 }
 
 window.handleReelMediaSelect = async event => {
@@ -10625,13 +10759,26 @@ window.publishStudioItem = async () => {
     }
 
     let rawMedia = selectedReelData;
+    let encodedReelFile = null;
+    let encodedReelExt = 'mp4';
     if (selectedReelType === 'video' && reelStudioState.file && rawMedia === 'pending_video') {
-      rawMedia = await compressVideoToDataUrl(reelStudioState.file, 30, reelStudioState.trimStart, reelStudioState.trimEnd, combinedCss, reelStudioState.speed);
+      const conv = await convertVideoFileForUpload(reelStudioState.file, {
+        maxDurSec: 30,
+        startSec: reelStudioState.trimStart,
+        endSec: reelStudioState.trimEnd,
+        filterCss: combinedCss,
+        speed: reelStudioState.speed
+      });
+      encodedReelFile = conv.file;
+      encodedReelExt = conv.ext || 'mp4';
+      rawMedia = conv.dataUrl || await blobToDataUrl(conv.blob).catch(() => '');
     } else if (selectedReelType === 'image') {
       rawMedia = await bakeEditedPhotoToDataUrl(selectedReelData || reelStudioState.previewUrl);
     }
     const finalAudioId = selectedReelAudioId || ('audio_' + audio.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 32));
-    const reelMediaUrl = rawMedia ? await uploadDataUrlToCloudflare(rawMedia, 'reel-' + Date.now() + (selectedReelType === 'video' ? '.mp4' : '.jpg')) : '';
+    const reelMediaUrl = (selectedReelType === 'video' && encodedReelFile)
+      ? await uploadToCloudflare(encodedReelFile, `reel-${Date.now()}.${encodedReelExt}`).catch(() => uploadDataUrlToCloudflare(rawMedia, `reel-${Date.now()}.${encodedReelExt}`))
+      : (rawMedia ? await uploadDataUrlToCloudflare(rawMedia, 'reel-' + Date.now() + (selectedReelType === 'video' ? '.mp4' : '.jpg')) : '');
     const coverUrl = reelStudioState.coverData ? await uploadDataUrlToCloudflare(reelStudioState.coverData, 'reel-cover-' + Date.now() + '.jpg') : '';
 
     if (reelStudioState.isScheduled) {
