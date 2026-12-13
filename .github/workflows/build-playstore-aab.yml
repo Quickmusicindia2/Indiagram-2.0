@@ -1,0 +1,51 @@
+name: Build IndiaGram Play Store AAB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install & Build Web Assets
+        run: |
+          npm install
+          npm run build
+
+      - name: Add Android & Apply Target SDK 35 + Manifest
+        run: |
+          npx cap add android
+          cp -r res/* android/app/src/main/res/
+          cp MainActivity.java android/app/src/main/java/com/quickmusicindia/quickgram/MainActivity.java
+          npx cap sync android
+          npm run playstore:sdk35
+
+      - name: Decode Release Keystore & Build Signed AAB
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > android/app/indiagram-upload-key.jks
+          export RELEASE_KEYSTORE_PATH="$(pwd)/android/app/indiagram-upload-key.jks"
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+
+      - name: Upload Signed Play Store AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: IndiaGram-playstore-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
