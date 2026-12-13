@@ -871,7 +871,7 @@ window.go = id => {
   if (id === 'profile') loadProfile();
   if (id === 'notifications') { loadRequests(); loadActivity(); }
   if (id === 'reels') loadReels();
-  if (id === 'settings' || id === 'settingsAccount') { syncSubscriptionUI(); }
+  if (id === 'settings' || id === 'settingsAccount' || id === 'settingsPrivacy') { syncSubscriptionUI(); }
   if (typeof window.qgRefreshIncomingVisibility === 'function') window.qgRefreshIncomingVisibility();
 };
 
@@ -4197,7 +4197,10 @@ async function loadProfile() {
     $('profTopUsername').innerHTML = `${esc(uname || name)}${verifiedBadgeHtml(selfTier || selfVerActive, true, user.uid)}`;
   }
   const pBtn = $('privacyToggleBtn');
-  if (pBtn) { pBtn.textContent = isPrivate ? 'Private 🔒' : 'Public 🌐'; pBtn.classList.toggle('active-state', isPrivate); }
+  if (pBtn) { pBtn.textContent = isPrivate ? 'Private 🔒 ›' : 'Public 🌐 ›'; pBtn.classList.toggle('active-state', isPrivate); }
+  const pubBtn = $('privacyPublicBtn'), privBtn = $('privacyPrivateBtn');
+  if (pubBtn) { pubBtn.textContent = !isPrivate ? 'Selected ✓' : 'Select'; pubBtn.classList.toggle('active-state', !isPrivate); }
+  if (privBtn) { privBtn.textContent = isPrivate ? 'Selected ✓' : 'Select'; privBtn.classList.toggle('active-state', isPrivate); }
   syncSubscriptionUI(d);
   $('myName').innerHTML = `${esc(name)}${verifiedBadgeHtml(selfTier || selfVerActive, false, user.uid)}`;
   $('myBio').textContent = d.bio || '';
@@ -5462,6 +5465,15 @@ window.searchUsers = async () => {
       ${btnHtml}
     </div>`;
   }).join('') || '<div class="muted small" style="padding:14px">No users found.</div>';
+};
+
+window.setAccountPrivacy = async makePrivate => {
+  if (!user) return;
+  try {
+    await updateDoc(doc(db, 'users', user.uid), { isPrivate: !!makePrivate });
+    await loadProfile();
+    if (typeof window.qgToast === 'function') window.qgToast(makePrivate ? 'Account set to Private 🔒' : 'Account set to Public 🌐');
+  } catch (e) { alert(e.message); }
 };
 
 window.togglePrivacy = async () => {
