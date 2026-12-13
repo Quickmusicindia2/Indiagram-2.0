@@ -39,7 +39,7 @@ header::after{bottom:0}
 .stories{display:flex;gap:14px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid var(--line);scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
 .story{min-width:74px;max-width:78px;text-align:center;font-size:11px;color:#e0e0e0;cursor:pointer}
 .story-ring{padding:2.5px;border-radius:50%;background:var(--grad);display:inline-block;margin-bottom:4px}
-.story-ring .bubble{margin:0;border:2.5px solid #000}
+.story-ring .bubble{margin:0;border:2.5px solid var(--bg)}
 .bubble,.avatar{width:68px;height:68px;border-radius:50%;background:#262626;display:grid;place-items:center;font-weight:700;margin:0 auto 4px;overflow:hidden;flex-shrink:0;color:#fff}
 .bubble img,.avatar img{width:100%;height:100%;object-fit:cover}
 /* Posts */
@@ -58,7 +58,7 @@ header::after{bottom:0}
 /* Instagram Profile Header */
 .ig-prof-top{display:flex;align-items:center;gap:20px;padding:16px}
 .ig-prof-pic{width:82px;height:82px;border-radius:50%;padding:3px;background:var(--grad);flex-shrink:0}
-.ig-prof-pic-inner{width:100%;height:100%;border-radius:50%;background:#1a1a1a;border:3px solid #000;overflow:hidden;display:grid;place-items:center;font-size:28px;font-weight:800}
+.ig-prof-pic-inner{width:100%;height:100%;border-radius:50%;background:var(--panel2);color:var(--txt);border:2.5px solid var(--bg);overflow:hidden;display:grid;place-items:center;font-size:28px;font-weight:800}
 .ig-prof-pic-inner img{width:100%;height:100%;object-fit:cover}
 .stats{display:flex;justify-content:space-around;flex:1;text-align:center}
 .stats b{display:block;font-size:17px;font-weight:700}
@@ -901,6 +901,7 @@ body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e
   border-width: 2.5px;
   box-shadow: 0 0 0 1.5px currentColor;
 }
+#navProfileTab.active::after { display: none; }
 </style>
 <style id="qg-settings-top-ui">
   #settings .card { border-radius:18px !important; overflow:hidden !important; box-shadow:0 2px 14px rgba(0,0,0,.06) !important; border:1px solid #efefef !important; }
@@ -1149,7 +1150,7 @@ body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e
   </div>
   <div class="ig-prof-top">
     <div class="ig-prof-pic-wrap" onclick="openCreateStory()" title="Add to story">
-      <div class="ig-prof-pic"><div id="myAvatar" class="ig-prof-pic-inner">Q</div></div>
+      <div class="ig-prof-pic"><div id="myAvatar" class="ig-prof-pic-inner">I</div></div>
       <div class="ig-prof-add-badge">+</div>
     </div>
     <div class="ig-prof-right">
@@ -1207,7 +1208,7 @@ body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e
 <section id="userProfile" class="screen">
   <div class="title-bar" style="border-bottom:0;padding:12px 14px 8px"><div style="display:flex;align-items:center;gap:10px"><button class="h-btn" onclick="go('discover')" style="display:flex;align-items:center;justify-content:center;padding:4px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button><span id="upHeaderName" style="font-size:19px;font-weight:800">Profile</span></div><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn2" style="padding:6px 10px" onclick="openAboutAccountModal(viewedUserId)" title="About this account">ℹ️</button><button id="upBlockBtn" class="btn2 btn-danger" onclick="toggleBlockViewedUser()">Block</button></div></div>
   <div class="ig-prof-top">
-    <div class="ig-prof-pic"><div id="upAvatar" class="ig-prof-pic-inner">Q</div></div>
+    <div class="ig-prof-pic"><div id="upAvatar" class="ig-prof-pic-inner">I</div></div>
     <div class="ig-prof-right">
       <div id="upName" class="ig-prof-name-top">Member</div>
       <div class="stats">
