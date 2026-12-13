@@ -6,10 +6,14 @@
 body{margin:0;background:var(--bg);color:var(--txt);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;transition:transform .1s ease,opacity .15s}button:active{transform:scale(.95)}
 .app{max-width:480px;margin:auto;min-height:100dvh;padding-bottom:64px;border-left:1px solid #181818;border-right:1px solid #181818}
-header{height:54px;position:sticky;top:0;z-index:10;background:#000000f2;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line)}
-.logo{font-family:'Brush Script MT','Segoe Script',cursive,sans-serif;font-size:30px;font-weight:700;letter-spacing:.5px;color:#fff}
-.h-icons{display:flex;align-items:center;gap:18px}
-.h-btn{background:none;border:0;font-size:23px;padding:4px;position:relative;display:grid;place-items:center}
+header{height:56px;position:sticky;top:0;z-index:10;background:linear-gradient(90deg,rgba(255,136,20,0.22) 0%,rgba(11,16,34,0.95) 48%,rgba(19,136,8,0.22) 100%);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:0;box-shadow:0 2px 14px rgba(0,0,0,0.28)}
+header::after,.bottom::before{content:"";position:absolute;left:0;right:0;height:2.5px;background:linear-gradient(90deg,#ff8000 0%,#ff9933 32%,#e2e8f0 47%,#000080 50%,#e2e8f0 53%,#138808 68%,#0f9d58 100%);pointer-events:none}
+header::after{bottom:0}
+.bottom::before{top:0}
+.logo{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,sans-serif;font-size:24px;font-weight:800;letter-spacing:-0.4px;color:#fff}
+#feedHeaderLogoLabel{background:linear-gradient(90deg,#ff9933 0%,#ffffff 50%,#34d399 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+.h-icons{display:flex;align-items:center;gap:14px}
+.h-btn{background:none;border:0;font-size:23px;padding:6px;border-radius:12px;position:relative;display:grid;place-items:center}
 .badge{position:absolute;top:2px;right:1px;width:9px;height:9px;border-radius:50%;background:var(--red);border:1.5px solid #000}
 .screen{display:none;animation:fadeIn .15s ease}.screen.active{display:block}@keyframes fadeIn{from{opacity:.4}to{opacity:1}}
 .title-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700}
@@ -21,9 +25,15 @@ header{height:54px;position:sticky;top:0;z-index:10;background:#000000f2;backdro
 .btn2.active-state{background:#363636;color:#fff}
 .btn-danger{background:#3a1216;color:#ff6b7a}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px}
-.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);height:54px;display:flex;justify-content:space-around;align-items:center;background:#000;border-top:1px solid var(--line);z-index:12;padding-bottom:env(safe-area-inset-bottom)}
-.tab{border:0;background:none;color:#8e8e8e;font-size:24px;width:48px;height:44px;display:grid;place-items:center;position:relative}
-.tab.active{color:#fff;transform:scale(1.06)}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);height:56px;display:flex;justify-content:space-around;align-items:center;background:linear-gradient(90deg,rgba(255,136,20,0.20) 0%,rgba(10,14,28,0.97) 50%,rgba(19,136,8,0.20) 100%);backdrop-filter:blur(14px);border-top:0;z-index:12;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -3px 16px rgba(0,0,0,0.26)}
+.tab{border:0;background:none;color:#94a3b8;font-size:24px;width:52px;height:40px;border-radius:14px;display:grid;place-items:center;position:relative;transition:transform .12s ease,background .18s ease,color .18s ease}
+.tab.active{color:#ffffff;background:linear-gradient(135deg,rgba(255,153,51,0.24),rgba(255,255,255,0.12),rgba(19,136,8,0.24));transform:translateY(-1px) scale(1.04)}
+.tab.active::after{content:"";position:absolute;bottom:2px;width:18px;height:3px;border-radius:99px;background:linear-gradient(90deg,#ff9933,#ffffff,#138808)}
+.tab:nth-child(1).active{color:#ff9933}
+.tab:nth-child(2).active{color:#60a5fa}
+.tab:nth-child(3).active{color:#ffffff}
+.tab:nth-child(4).active{color:#34d399}
+.tab:nth-child(5).active{color:#ff9933}
 .hidden{display:none!important}
 /* Stories */
 .stories{display:flex;gap:14px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid var(--line);scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
@@ -148,12 +158,18 @@ body.light-theme .msg.them{background:#efefef;color:#111}
 .qr-box{background:#fff;color:#000;padding:20px;border-radius:16px;text-align:center;margin:10px 0}
 
 body.light-theme{--bg:#ffffff;--panel:#ffffff;--panel2:#f0f2f5;--line:#dbdbdb;--txt:#000000;--muted:#65676b}
-body.light-theme header{background:#fffffff2;border-bottom-color:#dbdbdb}
-body.light-theme .logo{color:#000000}
-body.light-theme .h-btn{color:#000000}
-body.light-theme .bottom{background:#ffffff;border-top-color:#dbdbdb}
-body.light-theme .tab{color:#65676b}
-body.light-theme .tab.active{color:#000000}
+body.light-theme header{background:linear-gradient(90deg,rgba(255,153,51,0.24) 0%,rgba(255,255,255,0.96) 48%,rgba(19,136,8,0.22) 100%);box-shadow:0 2px 12px rgba(15,23,42,0.08)}
+body.light-theme .logo{color:#0f172a}
+body.light-theme #feedHeaderLogoLabel{background:linear-gradient(90deg,#e65100 0%,#0f172a 50%,#0b7a24 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+body.light-theme .h-btn{color:#0f172a;background:rgba(255,255,255,0.55)}
+body.light-theme .bottom{background:linear-gradient(90deg,rgba(255,153,51,0.22) 0%,rgba(255,255,255,0.97) 50%,rgba(19,136,8,0.22) 100%);box-shadow:0 -2px 12px rgba(15,23,42,0.08)}
+body.light-theme .tab{color:#334155}
+body.light-theme .tab.active{background:linear-gradient(135deg,rgba(255,153,51,0.22),rgba(255,255,255,0.85),rgba(19,136,8,0.22));box-shadow:0 2px 8px rgba(15,23,42,0.10)}
+body.light-theme .tab:nth-child(1).active{color:#ea580c}
+body.light-theme .tab:nth-child(2).active{color:#000080}
+body.light-theme .tab:nth-child(3).active{color:#0f172a}
+body.light-theme .tab:nth-child(4).active{color:#0d7a22}
+body.light-theme .tab:nth-child(5).active{color:#ea580c}
 body.light-theme .card{background:#ffffff;border-color:#dbdbdb;color:#000000}
 body.light-theme .field{background:#f0f2f5;color:#000000;border-color:#ccd0d5}
 body.light-theme .btn2{background:#e4e6eb;color:#000000;font-weight:700}
@@ -922,7 +938,8 @@ body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e
 </head><body class="light-theme"><div class="app" id="appRoot">
 <header id="mainHeader" class="hidden" style="position:relative">
   <div style="position:relative;display:inline-flex;align-items:center">
-    <div class="logo" onclick="toggleFeedModeMenu()" style="cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,sans-serif;font-weight:800;letter-spacing:-0.5px;font-size:24px;display:inline-flex;align-items:center;gap:4px">
+    <div class="logo" onclick="toggleFeedModeMenu()" style="cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,sans-serif;font-weight:800;letter-spacing:-0.5px;font-size:23px;display:inline-flex;align-items:center;gap:7px">
+      <img src="./assets/icon.png" alt="" style="width:26px;height:26px;border-radius:7px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,0.25)">
       <span id="feedHeaderLogoLabel">IndiaGram</span>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.8;margin-top:2px"><polyline points="6 9 12 15 18 9"/></svg>
     </div>
@@ -1429,8 +1446,8 @@ body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
   </button>
   <button id="navProfileTab" class="tab" onclick="go('profile')" title="Profile" aria-label="Profile">
-    <span id="navProfilePic" style="width:26px;height:26px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:1.8px solid currentColor;background:transparent">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    <span id="navProfilePic" style="width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:2.2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#ff9933,#ffffff,#138808) border-box">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
     </span>
   </button>
 </nav>
