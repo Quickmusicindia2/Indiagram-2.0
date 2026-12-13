@@ -29,21 +29,23 @@ function ensureTopGradeUI() {
   st.textContent = `
     :root { --qg-blue:#0095f6; --qg-pink:#ff2e63; --qg-grad:linear-gradient(135deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important; }
-    body.light-theme { background:#fafafa !important; color:#111 !important; }
+    body.light-theme { background:linear-gradient(90deg,#fff3e6 0%,#ffffff 50%,#ecf9ee 100%) !important; color:#111 !important; }
     body:not(.light-theme) { background:#000 !important; color:#fafafa !important; --bg:#000; --panel:#121216; --panel2:#1c1c22; --txt:#fafafa; --muted:#a1a1aa; --line:#27272f; }
-    body:not(.light-theme) .post, body:not(.light-theme) article.post, body:not(.light-theme) .card { background:#121216 !important; border:1px solid #23232b !important; color:#fafafa !important; }
+    body:not(.light-theme) .card { color:#fafafa !important; }
+    body:not(.light-theme) .post, body:not(.light-theme) article.post { border-radius:0 !important; box-shadow:none !important; border-left:0 !important; border-right:0 !important; color:#fafafa !important; }
     body:not(.light-theme) .sheet { background:#18181f !important; color:#fafafa !important; }
     body:not(.light-theme) .field, body:not(.light-theme) input.field, body:not(.light-theme) textarea.field { background:#1c1c24 !important; border:1px solid #2e2e38 !important; color:#fff !important; }
     body:not(.light-theme) .btn2 { background:#23232d !important; color:#fff !important; }
-    body.light-theme .post, body.light-theme article.post, body.light-theme .card { border-radius:16px !important; overflow:hidden !important; box-shadow:0 2px 12px rgba(0,0,0,0.06) !important; border:1px solid #efefef !important; background:#fff !important; margin-bottom:14px !important; }
+    body.light-theme .card { border-radius:16px !important; overflow:hidden !important; box-shadow:0 3px 14px rgba(15,23,42,0.06) !important; margin-bottom:14px !important; }
+    body.light-theme .post, body.light-theme article.post { border-radius:0 !important; box-shadow:none !important; border-left:0 !important; border-right:0 !important; border-top:0 !important; margin:0 !important; }
     .postimg img, .postimg video { border-radius:0 !important; object-fit:cover !important; }
     .posthead { padding:10px 12px !important; }
     .posthead b { font-size:13.5px !important; letter-spacing:.1px !important; }
     .actions { padding:8px 10px 4px !important; gap:6px !important; }
     .actions button { font-size:21px !important; transition:transform .12s ease !important; }
     .actions button:active { transform:scale(1.25) !important; }
-    .caption { padding:0 12px 10px !important; font-size:13.5px !important; line-height:1.45 !important; }
-    .btn { background:var(--qg-blue) !important; color:#fff !important; border-radius:12px !important; font-weight:700 !important; padding:11px 16px !important; box-shadow:0 4px 14px rgba(0,149,246,.28) !important; border:none !important; }
+    .caption { padding:0 12px 5px !important; font-size:13.5px !important; line-height:1.4 !important; }
+    .btn:not(.btn-danger) { background:linear-gradient(90deg,#ff8000 0%,#1d4ed8 52%,#138808 100%) !important; color:#fff !important; border-radius:12px !important; font-weight:700 !important; padding:11px 16px !important; box-shadow:0 4px 14px rgba(234,88,12,.24) !important; border:none !important; }
     body.light-theme .btn2 { border-radius:12px !important; font-weight:600 !important; padding:10px 14px !important; background:#efefef !important; border:none !important; }
     .btn:active, .btn2:active { transform:scale(.97) !important; }
     body.light-theme .field, body.light-theme input.field, body.light-theme textarea.field { border-radius:12px !important; padding:11px 12px !important; border:1px solid #dbdbdb !important; background:#fafafa !important; font-size:14px !important; }
@@ -54,8 +56,8 @@ function ensureTopGradeUI() {
     .ig-qcard, .ig-mitem { border-radius:12px !important; }
     .ig-mitem { padding:12px 10px !important; font-size:14px !important; }
     .h-btn { width:36px !important; height:36px !important; display:grid !important; place-items:center !important; border-radius:50% !important; }
-    #feedList { padding:6px 8px 90px !important; }
-    .qg-feed-video-wrap { border-radius:12px !important; overflow:hidden !important; }
+    #feedList { padding:0 0 84px !important; }
+    .qg-feed-video-wrap { border-radius:0 !important; overflow:hidden !important; }
     .small.muted, .xs.muted { color:#8e8e8e !important; }
     ::-webkit-scrollbar { width:0; height:0; }
   `;
@@ -112,10 +114,10 @@ function ensureFeedInstagramCSS() {
   const st = document.createElement('style');
   st.id = 'qgFeedInstaCSS';
   st.textContent = `
-    #feedList .post { margin: 0 0 12px; border-bottom: 1px solid #eee; }
+    #feedList .post { margin: 0; border-bottom: 1px solid var(--line, #ececec); }
     #feedList .postimg { background: #000; margin: 0; line-height: 0; }
-    #feedList .postimg img, #feedList .postimg video { width: 100% !important; display: block; object-fit: cover; background: #000; }
-    #feedList .postimg video { aspect-ratio: 4/5; max-height: 80vh; }
+    #feedList .postimg img, #feedList .postimg video { width: 100% !important; display: block; object-fit: cover; background: #000; min-height: 360px; max-height: 76vh; }
+    #feedList .postimg video { aspect-ratio: 4/5; max-height: 78vh; }
     .qg-feed-video-wrap { position: relative; line-height: 0; background: #000; }
     .qg-reel-end-overlay button { font-size: 14px; }
     .qg-mic-btn { position: absolute; right: 10px; bottom: 10px; width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent !important; background-color: transparent !important; box-shadow: none !important; color: #fff; font-size: 15px; cursor: pointer; z-index: 5; display: grid; place-items: center; padding: 0; text-shadow: 0 1px 4px rgba(0,0,0,0.9); filter: drop-shadow(0 1px 3px rgba(0,0,0,0.7)); }
@@ -4486,14 +4488,16 @@ function feedReelHtml(id, r, isLiked) {
     : `<img src="${r.mediaData}" alt="Reel" onclick="qgOpenReelFromFeed('${id}')">`;
   const locHtml = '';
   return `<article class="post" id="feed-reel-${id}">
-    <div class="posthead">
-      <div style="display:flex;align-items:center;gap:10px;cursor:pointer" class="grow" onclick="openUserProfile('${r.authorId}')">
-        ${avatarHtml(r.authorPhoto, r.authorName)}
-        <div class="grow"><b style="font-size:13px">${esc(r.authorName || 'Member')}${verifiedBadgeHtml(getCachedBadgeArg(r.authorId), true, r.authorId)}</b><div class="xs muted">🎬 Reel • ${esc(r.audio || 'Original Audio')}</div></div>
+    <div class="postimg-stage">
+      <div class="posthead overlay-head">
+        <div style="display:flex;align-items:center;gap:10px;cursor:pointer" class="grow" onclick="openUserProfile('${r.authorId}')">
+          ${avatarHtml(r.authorPhoto, r.authorName)}
+          <div class="grow"><b style="font-size:13.5px">${esc(r.authorName || 'Member')}${verifiedBadgeHtml(getCachedBadgeArg(r.authorId), true, r.authorId)}</b><div class="xs muted">🎵 ${esc(r.audio || 'Original Audio')}</div></div>
+        </div>
+        <button class="h-btn" style="font-size:20px;font-weight:700" onclick="event.stopPropagation();openReelOptions('${id}', ${r.authorId === user.uid})">⋮</button>
       </div>
-      <button class="h-btn" style="font-size:20px;font-weight:700" onclick="openReelOptions('${id}', ${r.authorId === user.uid})">⋮</button>
+      <div class="postimg" ondblclick="triggerHeartBurst(this);likeReel('${id}', true)">${mediaHtml}</div>
     </div>
-    <div class="postimg" ondblclick="triggerHeartBurst(this);likeReel('${id}', true)">${mediaHtml}</div>
     <div class="actions">
       <button data-like-reel="${id}" onclick="likeReel('${id}')">${igSvgLike(isLiked)}</button>
       <button onclick="openReelComments('${id}')">${igSvgComment}</button>
@@ -4627,6 +4631,33 @@ function postHtml(id, p, isLiked) {
   const mStart = Number(p.musicStartSec || 0);
   const mDur = Number(p.musicDurationSec || 30);
   const isPlayingThis = activePostAudioId === id && activePostAudioEl && !activePostAudioEl.paused;
+  const inlineMusicSub = (musicUrl || musicTitle)
+    ? `<div class="xs muted" style="display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span>🎵 ${esc(musicTitle || 'Music')}${musicArtist ? ' • ' + esc(musicArtist) : ''}</span>${musicUrl ? `<button type="button" class="post-music-play" onclick="event.stopPropagation();togglePostFeedMusic('${esc(id)}', '${esc(musicUrl).replace(/'/g, "\\'")}', this, ${mStart}, ${mDur})">${isPlayingThis ? '⏸' : '▶'}</button>` : ''}</div>`
+    : locHtml;
+  if (slides.length > 0) {
+    return `<article class="post" id="post-${id}">
+      <div class="postimg-stage">
+        <div class="posthead overlay-head">
+          <div style="display:flex;align-items:center;gap:10px;cursor:pointer" class="grow" onclick="$('postModal').classList.remove('show');openUserProfile('${p.authorId}')">
+            ${avatarHtml(p.authorPhoto, p.authorName)}
+            <div class="grow" style="min-width:0"><b style="font-size:13.5px">${esc(p.authorName || 'Member')}${verifiedBadgeHtml(getCachedBadgeArg(p.authorId), true, p.authorId)}</b>${inlineMusicSub}</div>
+          </div>
+          <button class="h-btn" style="font-size:20px;font-weight:700" onclick="event.stopPropagation();openPostOptions('${id}')">⋮</button>
+        </div>
+        <div class="postimg" ondblclick="triggerHeartBurst(this);likePost('${id}', true)">${mediaHtml}</div>
+      </div>
+      ${dotsHtml}
+      <div class="actions">
+        <button data-like="${id}" onclick="likePost('${id}')">${igSvgLike(isLiked)}</button>
+        <button onclick="openComments('${id}')">${igSvgComment}</button>
+        <button onclick="sharePost('${id}')">${igSvgShare}</button>
+        <button data-save="${id}" style="margin-left:auto;opacity:${isSaved ? '1' : '0.6'}" onclick="toggleSavePost('${id}')">${igSvgSave(isSaved)}</button>
+      </div>
+      <div class="caption" style="font-weight:700;font-size:13px;cursor:pointer" data-likecnt="${id}" onclick="openLikesListModal('post','${id}')">${p.hideLikeCount ? 'Likes' : (p.likeCount || 0) + ' likes'}</div>
+      ${p.shareCount ? `<div class="caption xs muted" data-sharecnt="${id}" style="${p.hideShareCount ? 'display:none' : ''}">${p.shareCount} shares</div>` : ''}
+      ${captionBlock}
+    </article>`;
+  }
   const musicBarHtml = (musicUrl || musicTitle)
     ? `<div class="post-music-bar">
          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎵 <b>${esc(musicTitle || 'Music')}</b>${musicArtist ? ' • ' + esc(musicArtist) : ''}</span>
