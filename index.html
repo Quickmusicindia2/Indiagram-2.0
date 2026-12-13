@@ -57,7 +57,7 @@ header::after{bottom:0}
 .caption{padding:2px 14px;line-height:1.4}
 /* Instagram Profile Header */
 .ig-prof-top{display:flex;align-items:center;gap:20px;padding:16px}
-.ig-prof-pic{width:82px;height:82px;border-radius:50%;padding:3px;background:var(--grad);flex-shrink:0}
+.ig-prof-pic{width:82px;height:82px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff8c1a 0%,#ffffff 50%,#138808 100%);flex-shrink:0;box-shadow:0 3px 12px rgba(255,140,26,0.22)}
 .ig-prof-pic-inner{width:100%;height:100%;border-radius:50%;background:var(--panel2);color:var(--txt);border:2.5px solid var(--bg);overflow:hidden;display:grid;place-items:center;font-size:28px;font-weight:800}
 .ig-prof-pic-inner img{width:100%;height:100%;object-fit:cover}
 .stats{display:flex;justify-content:space-around;flex:1;text-align:center}
@@ -897,6 +897,17 @@ body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e
   background: #ffffff;
   color: #000000;
 }
+#profile .title-bar,#userProfile .title-bar{position:relative;background:linear-gradient(90deg,rgba(255,140,26,0.20) 0%,rgba(11,16,34,0.94) 50%,rgba(19,136,8,0.20) 100%);border-bottom:0!important}
+#profile .title-bar::after,#userProfile .title-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.5px;background:linear-gradient(90deg,#ff8000 0%,#ff9933 32%,#e2e8f0 47%,#000080 50%,#e2e8f0 53%,#138808 68%,#0f9d58 100%);pointer-events:none}
+body.light-theme #profile .title-bar,body.light-theme #userProfile .title-bar{background:linear-gradient(90deg,rgba(255,153,51,0.24) 0%,rgba(255,255,255,0.97) 50%,rgba(19,136,8,0.22) 100%)}
+.ig-prof-indian-card{margin:10px 12px 10px;border-radius:18px;padding:2px 0 12px;background:linear-gradient(125deg,rgba(255,140,26,0.16) 0%,rgba(18,24,42,0.92) 50%,rgba(19,136,8,0.16) 100%);border:1px solid rgba(255,153,51,0.28);box-shadow:0 4px 18px rgba(0,0,0,0.22)}
+body.light-theme .ig-prof-indian-card{background:linear-gradient(125deg,rgba(255,153,51,0.18) 0%,rgba(255,255,255,0.96) 50%,rgba(19,136,8,0.16) 100%);border:1px solid rgba(255,153,51,0.34);box-shadow:0 4px 16px rgba(15,23,42,0.06)}
+.ig-prof-indian-card .ig-prof-btns{padding-bottom:2px}
+body.light-theme .ig-prof-indian-card .btn2{background:rgba(255,255,255,0.88);border:1px solid rgba(15,23,42,0.09);color:#0f172a}
+#creatorDashboardCard{background:linear-gradient(115deg,rgba(255,140,26,0.20) 0%,rgba(18,24,42,0.92) 50%,rgba(19,136,8,0.20) 100%)!important;border:1px solid rgba(255,153,51,0.36)!important}
+body.light-theme #creatorDashboardCard{background:linear-gradient(115deg,rgba(255,153,51,0.22) 0%,rgba(255,255,255,0.96) 50%,rgba(19,136,8,0.20) 100%)!important;border:1px solid rgba(255,153,51,0.40)!important}
+#creatorDashboardCard .qg-creator-tag{background:linear-gradient(90deg,#ff8000,#000080,#138808)!important;color:#fff!important}
+body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
 #navProfileTab.active #navProfilePic {
   border-width: 2.5px;
   box-shadow: 0 0 0 1.5px currentColor;
@@ -1148,27 +1159,29 @@ body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e
       </button>
     </div>
   </div>
-  <div class="ig-prof-top">
-    <div class="ig-prof-pic-wrap" onclick="openCreateStory()" title="Add to story">
-      <div class="ig-prof-pic"><div id="myAvatar" class="ig-prof-pic-inner">I</div></div>
-      <div class="ig-prof-add-badge">+</div>
-    </div>
-    <div class="ig-prof-right">
-      <div id="myName" class="ig-prof-name-top">Member</div>
-      <div class="stats">
-        <div><b id="postCount">0</b><span class="small">posts</span></div>
-        <div onclick="openMyList('followers')" style="cursor:pointer"><b id="followerCount">0</b><span class="small">followers</span></div>
-        <div onclick="openMyList('following')" style="cursor:pointer"><b id="followingCount">0</b><span class="small">following</span></div>
+  <div class="ig-prof-indian-card">
+    <div class="ig-prof-top">
+      <div class="ig-prof-pic-wrap" onclick="openCreateStory()" title="Add to story">
+        <div class="ig-prof-pic"><div id="myAvatar" class="ig-prof-pic-inner">I</div></div>
+        <div class="ig-prof-add-badge">+</div>
+      </div>
+      <div class="ig-prof-right">
+        <div id="myName" class="ig-prof-name-top">Member</div>
+        <div class="stats">
+          <div><b id="postCount">0</b><span class="small">posts</span></div>
+          <div onclick="openMyList('followers')" style="cursor:pointer"><b id="followerCount">0</b><span class="small">followers</span></div>
+          <div onclick="openMyList('following')" style="cursor:pointer"><b id="followingCount">0</b><span class="small">following</span></div>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="ig-bio-box">
-    <div id="myBio" style="white-space:pre-line"></div>
-    <a id="myLink" class="ig-bio-link hidden" target="_blank" rel="noopener"></a>
-  </div>
-  <div class="ig-prof-btns">
-    <button type="button" class="btn2" style="flex:1" onclick="openEditProfile()">Edit profile</button>
-    <button type="button" class="btn2" style="flex:1" onclick="shareOwnProfile()">Share profile</button>
+    <div class="ig-bio-box">
+      <div id="myBio" style="white-space:pre-line"></div>
+      <a id="myLink" class="ig-bio-link hidden" target="_blank" rel="noopener"></a>
+    </div>
+    <div class="ig-prof-btns">
+      <button type="button" class="btn2" style="flex:1" onclick="openEditProfile()">Edit profile</button>
+      <button type="button" class="btn2" style="flex:1" onclick="shareOwnProfile()">Share profile</button>
+    </div>
   </div>
   <div id="creatorDashboardCard" class="card hidden" style="margin:2px 16px 10px;padding:12px 14px;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,rgba(0,149,246,0.12),rgba(131,58,180,0.12));border:1px solid rgba(0,149,246,0.3)" onclick="window.qgOpenInsights ? window.qgOpenInsights() : alert('Insights loaded')">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1207,26 +1220,28 @@ body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e
 <!-- Other User Profile -->
 <section id="userProfile" class="screen">
   <div class="title-bar" style="border-bottom:0;padding:12px 14px 8px"><div style="display:flex;align-items:center;gap:10px"><button class="h-btn" onclick="go('discover')" style="display:flex;align-items:center;justify-content:center;padding:4px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button><span id="upHeaderName" style="font-size:19px;font-weight:800">Profile</span></div><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn2" style="padding:6px 10px" onclick="openAboutAccountModal(viewedUserId)" title="About this account">ℹ️</button><button id="upBlockBtn" class="btn2 btn-danger" onclick="toggleBlockViewedUser()">Block</button></div></div>
-  <div class="ig-prof-top">
-    <div class="ig-prof-pic"><div id="upAvatar" class="ig-prof-pic-inner">I</div></div>
-    <div class="ig-prof-right">
-      <div id="upName" class="ig-prof-name-top">Member</div>
-      <div class="stats">
-        <div><b id="upPostCount">0</b><span class="small">posts</span></div>
-        <div id="upFollowerStatClick" style="cursor:pointer" onclick="openUserFollowList(viewedUserId,'followers')"><b id="upFollowerCount">0</b><span class="small">followers</span></div>
-        <div id="upFollowingStatClick" style="cursor:pointer" onclick="openUserFollowList(viewedUserId,'following')"><b id="upFollowingCount">0</b><span class="small">following</span></div>
+  <div class="ig-prof-indian-card">
+    <div class="ig-prof-top">
+      <div class="ig-prof-pic"><div id="upAvatar" class="ig-prof-pic-inner">I</div></div>
+      <div class="ig-prof-right">
+        <div id="upName" class="ig-prof-name-top">Member</div>
+        <div class="stats">
+          <div><b id="upPostCount">0</b><span class="small">posts</span></div>
+          <div id="upFollowerStatClick" style="cursor:pointer" onclick="openUserFollowList(viewedUserId,'followers')"><b id="upFollowerCount">0</b><span class="small">followers</span></div>
+          <div id="upFollowingStatClick" style="cursor:pointer" onclick="openUserFollowList(viewedUserId,'following')"><b id="upFollowingCount">0</b><span class="small">following</span></div>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="ig-bio-box">
-    <div id="upBio" style="white-space:pre-line"></div>
-    <a id="upLink" class="ig-bio-link hidden" target="_blank" rel="noopener"></a>
-  </div>
-  <div class="ig-prof-btns">
-    <div id="upFollowWrap" style="flex:1"></div>
-    <button id="upMsgBtn" class="btn2 hidden" style="flex:1" onclick="messageViewedUser()">Message</button>
-    <button id="upFavoriteBtn" type="button" class="btn2" style="padding:8px 10px;flex-shrink:0" onclick="toggleViewedFavoriteUser()" title="Favorites">☆</button>
-    <button id="upCloseFriendBtn" type="button" class="btn2" style="padding:8px 10px;flex-shrink:0" onclick="toggleViewedCloseFriend()" title="Close Friends">💚</button>
+    <div class="ig-bio-box">
+      <div id="upBio" style="white-space:pre-line"></div>
+      <a id="upLink" class="ig-bio-link hidden" target="_blank" rel="noopener"></a>
+    </div>
+    <div class="ig-prof-btns">
+      <div id="upFollowWrap" style="flex:1"></div>
+      <button id="upMsgBtn" class="btn2 hidden" style="flex:1" onclick="messageViewedUser()">Message</button>
+      <button id="upFavoriteBtn" type="button" class="btn2" style="padding:8px 10px;flex-shrink:0" onclick="toggleViewedFavoriteUser()" title="Favorites">☆</button>
+      <button id="upCloseFriendBtn" type="button" class="btn2" style="padding:8px 10px;flex-shrink:0" onclick="toggleViewedCloseFriend()" title="Close Friends">💚</button>
+    </div>
   </div>
   <div id="upHighlightsBar" class="highlights-bar hidden"></div>
   <div id="upPosts" class="grid"></div>
