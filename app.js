@@ -7186,31 +7186,39 @@ const CHAT_WALLPAPER_PRESETS = [
 ];
 
 function applyChatThemeToDom(themeVal = '') {
+  const chatEl = $('chat');
   const box = $('messages');
-  if (!box) return;
-  const val = String(themeVal || '').trim();
-  if (!val) {
+  if (box) {
     box.style.background = '';
     box.style.backgroundImage = '';
-    box.style.backgroundSize = '';
-    box.style.backgroundPosition = '';
-    box.style.backgroundRepeat = '';
+  }
+  if (!chatEl) return;
+  const val = String(themeVal || '').trim();
+  if (!val) {
+    chatEl.style.background = '';
+    chatEl.style.backgroundImage = '';
+    chatEl.style.backgroundSize = '';
+    chatEl.style.backgroundPosition = '';
+    chatEl.style.backgroundRepeat = '';
+    chatEl.dataset.darkWall = '0';
     return;
   }
   const preset = CHAT_WALLPAPER_PRESETS.find(p => p.key === val);
   const imgUrl = preset ? preset.svgDataUrl : ((val.startsWith('http') || val.startsWith('data:image/')) ? val : '');
   if (imgUrl) {
-    box.style.background = '#0b101b';
-    box.style.backgroundImage = `linear-gradient(rgba(10,12,18,0.16),rgba(10,12,18,0.16)), url("${imgUrl.replace(/"/g, '%22')}")`;
-    box.style.backgroundSize = 'cover';
-    box.style.backgroundPosition = 'center center';
-    box.style.backgroundRepeat = 'no-repeat';
+    chatEl.style.background = '#0b101b';
+    chatEl.style.backgroundImage = `linear-gradient(rgba(10,12,18,0.14),rgba(10,12,18,0.14)), url("${imgUrl.replace(/"/g, '%22')}")`;
+    chatEl.style.backgroundSize = 'cover';
+    chatEl.style.backgroundPosition = 'center center';
+    chatEl.style.backgroundRepeat = 'no-repeat';
+    chatEl.dataset.darkWall = (val === 'preset:nebula' || val === 'preset:doodle' || val.startsWith('http') || val.startsWith('data:image/')) ? '1' : '0';
   } else {
-    box.style.backgroundImage = '';
-    box.style.backgroundSize = '';
-    box.style.backgroundPosition = '';
-    box.style.backgroundRepeat = '';
-    box.style.background = val;
+    chatEl.style.backgroundImage = '';
+    chatEl.style.backgroundSize = '';
+    chatEl.style.backgroundPosition = '';
+    chatEl.style.backgroundRepeat = '';
+    chatEl.style.background = val;
+    chatEl.dataset.darkWall = val.startsWith('#') ? '1' : '0';
   }
 }
 

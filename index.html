@@ -569,17 +569,22 @@ body.light-theme .qg-sug-card{background:linear-gradient(145deg,rgba(255,153,51,
 body.light-theme .inbox-tab-pill{background:#efefef;color:#222}
 body.light-theme .inbox-tab-pill.active{background:#111;color:#fff}
 
-/* Active Chat Screen: Flush at bottom with zero gap when #nav is hidden */
-#chat.screen.active{display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden}
+/* Active Chat Screen: Edge-to-edge full-screen wallpaper with floating overlay header & bottom pill */
+#chat.screen.active{position:relative;display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden}
 body.in-chat .app{padding-bottom:0!important;height:100dvh;max-height:100dvh;overflow:hidden}
-.chat-hdr{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;min-height:48px;border-bottom:1px solid var(--line);gap:6px;flex-shrink:0;background:var(--bg)}
-.chat-hdr .h-btn{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px!important;border-radius:8px}
+#chat .msg-wrap{flex:1;height:100%;background:transparent!important;padding:calc(54px + env(safe-area-inset-top)) 12px calc(76px + env(safe-area-inset-bottom))}
+#chat .chat-hdr{position:absolute!important;top:0;left:0;right:0;z-index:14;display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;min-height:46px;border-bottom:1px solid rgba(255,255,255,0.14)!important;border-image:none!important;gap:6px;background:rgba(14,18,30,0.50)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff!important}
+body.light-theme #chat .chat-hdr{background:rgba(255,255,255,0.62)!important;border-bottom:1px solid rgba(15,23,42,0.08)!important;color:#0f172a!important}
+body.light-theme #chat[data-dark-wall="1"] .chat-hdr{background:rgba(14,18,30,0.52)!important;border-bottom:1px solid rgba(255,255,255,0.14)!important;color:#fff!important}
+body.light-theme #chat[data-dark-wall="1"] .chat-hdr .muted{color:rgba(255,255,255,0.78)!important}
+.chat-hdr .h-btn{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px!important;border-radius:8px;color:inherit!important}
 .chat-hdr-actions{display:flex;align-items:center;gap:2px}
 .chat-ico-btn{background:none;border:0;color:inherit;font-size:18px;padding:5px 6px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .chat-ico-btn:hover{background:rgba(128,128,128,0.16)}
-.chat-input-bar{position:relative;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);flex-shrink:0;z-index:10}
-.chat-pill{display:flex;align-items:center;gap:6px;background:#262626;border-radius:26px;padding:5px 8px 5px 6px;min-height:46px}
-body.light-theme .chat-pill{background:#f0f2f5;border:1px solid #e4e6eb}
+#chat .chat-input-bar{position:absolute!important;left:0;right:0;bottom:0;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:transparent!important;border-top:0!important;z-index:14;pointer-events:none}
+#chat .chat-pill,#chat .chat-voice-rec-bar,#chat .qg-reply-bar{pointer-events:auto}
+.chat-pill{display:flex;align-items:center;gap:6px;background:rgba(28,30,38,0.88)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 8px 24px rgba(0,0,0,0.32);border-radius:26px;padding:5px 8px 5px 6px;min-height:46px}
+body.light-theme .chat-pill{background:rgba(255,255,255,0.86)!important;border:1px solid rgba(15,23,42,0.10);box-shadow:0 6px 22px rgba(15,23,42,0.14)}
 .chat-cam-circle{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#4d5dfb,#0095f6);color:#fff;display:grid;place-items:center;flex-shrink:0;cursor:pointer}
 .chat-pill-inp{flex:1;min-width:0;background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;color:var(--txt);font-size:15px;padding:6px 4px}
 .chat-pill-inp::placeholder{color:var(--muted)}
@@ -588,7 +593,7 @@ body.light-theme .chat-pill{background:#f0f2f5;border:1px solid #e4e6eb}
 .chat-pill-ico:active{background:rgba(128,128,128,0.2)}
 .chat-pill-ico.recording{background:#ff3040;color:#fff;transform:scale(1.15)}
 .chat-send-pill{background:#0095f6;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;cursor:pointer;flex-shrink:0}
-.chat-voice-rec-bar{position:absolute;left:10px;right:10px;top:8px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2b1116;color:#fff;border-radius:26px;padding:8px 14px;min-height:46px;font-size:13px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,0.45)}
+.chat-voice-rec-bar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2b1116;color:#fff;border-radius:26px;padding:8px 14px;min-height:46px;font-size:13px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,0.45)}
 /* Unified Pro Photo & Video Studio (CapCut + Lightroom + IG Edits style) */
 .reel-studio-screen{position:fixed;inset:0;background:#070709;z-index:74;display:none;flex-direction:column;color:#f5f5f7;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
 .reel-studio-screen.show{display:flex}
@@ -651,7 +656,8 @@ body.light-theme .chat-pill{background:#f0f2f5;border:1px solid #e4e6eb}
 .rs-tag-pill{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer}
 .chat-rec-dot{width:10px;height:10px;border-radius:50%;background:#ff3040;animation:qgRecPulse 1s infinite}
 @keyframes qgRecPulse{0%,100%{opacity:1}50%{opacity:0.3}}
-.chat-sticker-tray{display:flex;align-items:center;justify-content:space-around;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line);flex-shrink:0}
+.chat-sticker-tray{position:absolute;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:15;border-radius:18px;display:flex;align-items:center;justify-content:space-around;padding:8px 10px;background:rgba(24,26,34,0.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 10px 28px rgba(0,0,0,0.35)}
+body.light-theme .chat-sticker-tray{background:rgba(255,255,255,0.94);border:1px solid rgba(15,23,42,0.10)}
 .chat-sticker-btn{background:none;border:0;font-size:24px;padding:4px 6px;cursor:pointer;border-radius:10px}
 .chat-sticker-btn:active{transform:scale(1.2)}
 .chat-audio-bubble{display:flex;flex-direction:column;gap:4px;min-width:205px}
@@ -665,8 +671,8 @@ body.light-theme .chat-pill{background:#f0f2f5;border:1px solid #e4e6eb}
 .chat-loc-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34c759;margin-right:4px;animation:qgRecPulse 1.2s infinite}
 .loc-dur-pill{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer}
 .loc-dur-pill.active{background:#0095f6;color:#fff;border-color:#0095f6}
-.chat-extras-drawer{background:#161616;border-top:1px solid #2b2b2b;padding:10px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-shrink:0}
-body.light-theme .chat-extras-drawer{background:#f7f7f7;border-top:1px solid #e0e0e0}
+.chat-extras-drawer{position:absolute;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:15;border-radius:18px;background:rgba(22,22,26,0.94);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 10px 28px rgba(0,0,0,0.38);padding:10px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+body.light-theme .chat-extras-drawer{background:rgba(248,250,252,0.95);border:1px solid rgba(15,23,42,0.10)}
 .chat-extra-tile{background:#242424;color:#fff;border:0;border-radius:12px;padding:10px 6px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
 body.light-theme .chat-extra-tile{background:#fff;color:#111;border:1px solid #e4e4e4}
 
@@ -933,8 +939,8 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
     border-left-color: rgba(255,153,51,0.22);
     border-right-color: rgba(19,136,8,0.22);
   }
-  /* All screen top bars (Settings, Notifications, Create, Inbox, Chat, Edit Profile) */
-  .title-bar, .inbox-top-bar, .chat-hdr, .ep-top {
+  /* All screen top bars (Settings, Notifications, Create, Inbox, Edit Profile) */
+  .title-bar, .inbox-top-bar, .ep-top {
     position: relative;
     background: linear-gradient(90deg, rgba(255,140,26,0.20) 0%, rgba(11,16,34,0.95) 50%, rgba(19,136,8,0.20) 100%) !important;
     backdrop-filter: blur(14px);
@@ -944,7 +950,6 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
   }
   body.light-theme .title-bar,
   body.light-theme .inbox-top-bar,
-  body.light-theme .chat-hdr,
   body.light-theme .ep-top {
     background: linear-gradient(90deg, rgba(255,153,51,0.22) 0%, rgba(255,255,255,0.96) 50%, rgba(19,136,8,0.20) 100%) !important;
     color: #0f172a !important;
@@ -1410,13 +1415,13 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
       </button>
     </div>
   </div>
-  <div id="vanishModeBanner" class="hidden" style="background:#1a1026;color:#e0c3ff;border-bottom:1px solid #382254;padding:7px 14px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between">
+  <div id="vanishModeBanner" class="hidden" style="position:absolute;top:calc(50px + env(safe-area-inset-top));left:10px;right:10px;z-index:13;border-radius:12px;background:rgba(26,16,38,0.92);backdrop-filter:blur(10px);color:#e0c3ff;border:1px solid #382254;padding:7px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between">
     <span>👻 Vanish Mode ON • Seen messages disappear when chat closes</span>
     <button type="button" class="btn2" style="padding:3px 10px;font-size:11px" onclick="toggleChatVanishMode(false)">Turn Off</button>
   </div>
 
   <div id="messages" class="msg-wrap"></div>
-  <div id="chatTypingIndicator" class="hidden" style="padding:2px 16px 6px;font-size:12px;color:var(--muted);font-style:italic">Typing...</div>
+  <div id="chatTypingIndicator" class="hidden" style="position:absolute;left:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:13;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,0.52);color:#fff;font-size:11.5px;font-style:italic">Typing...</div>
 
   <div id="chatStickerTray" class="chat-sticker-tray hidden">
     <button type="button" class="chat-sticker-btn" onclick="sendChatSticker('❤️')">❤️</button>
