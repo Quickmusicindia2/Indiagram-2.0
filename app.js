@@ -6860,17 +6860,17 @@ window.openChat = (otherUid, otherName, otherPhoto = '') => {
       $('chatTitle').innerHTML = `${esc(otherName)}${verifiedBadgeHtml(getCachedBadgeArg(otherUid) || isV, true, otherUid)}`;
     }
   });
-  $('chatSubtitle').textContent = 'Tap for details';
+  $('chatSubtitle').textContent = 'Chat Details';
   if (chatOtherUserUnsub) { chatOtherUserUnsub(); chatOtherUserUnsub = null; }
   chatOtherUserUnsub = onSnapshot(doc(db, 'users', otherUid), uSnap => {
     if (!uSnap.exists() || activeChatMeta.otherUid !== otherUid) return;
     const ud = uSnap.data() || {};
     if (isUserDocActiveNow(ud)) {
-      $('chatSubtitle').innerHTML = `<span style="color:#22c55e;font-weight:700">● Active now</span> • Tap for details`;
+      $('chatSubtitle').innerHTML = `<span style="color:#22c55e;font-weight:700">● Active now</span>`;
     } else if (ud.lastActiveMs) {
-      $('chatSubtitle').textContent = `Active ${formatChatRelTime(Number(ud.lastActiveMs))} ago • Tap for details`;
+      $('chatSubtitle').textContent = `Active ${formatChatRelTime(Number(ud.lastActiveMs))} ago`;
     } else {
-      $('chatSubtitle').textContent = 'Offline • Tap for details';
+      $('chatSubtitle').textContent = 'Offline';
     }
   }, () => {});
   const chHdr = esc((otherName || 'I')[0].toUpperCase());
@@ -7241,7 +7241,7 @@ window.openChatDetailsModal = () => {
     </div>
 
     <div class="ig-mlist">
-      <div class="ig-mitem" onclick="$('chatWallpaperInput')?.click()"><span>🖼️</span><span>Custom Wallpaper (From Gallery)</span></div>
+      <div class="ig-mitem" onclick="openCustomChatWallpaperPicker()"><span>🖼️</span><span>Custom Wallpaper (From Gallery) ${hasCreatorProAccess() ? '' : '<span class="qg-creator-tag" style="margin-left:6px">Creator Pro 👑</span>'}</span></div>
       <div class="ig-mitem" onclick="applyChatThemeColor('#1a1026')"><span>🎨</span><span>Theme: Midnight Purple</span></div>
       <div class="ig-mitem" onclick="applyChatThemeColor('#0e221b')"><span>🌿</span><span>Theme: Emerald Dark</span></div>
       <div class="ig-mitem" onclick="applyChatThemeColor('')"><span>🔄</span><span>Reset Default Wallpaper</span></div>
@@ -7250,7 +7250,22 @@ window.openChatDetailsModal = () => {
   $('chatDetailsModal').classList.add('show');
 };
 
+window.openCustomChatWallpaperPicker = () => {
+  if (!hasCreatorProAccess()) {
+    $('chatDetailsModal')?.classList.remove('show');
+    if (typeof window.qgToast === 'function') window.qgToast('Custom Chat Wallpapers are exclusive to Creator Pro 👑');
+    openVerifiedPlansModal();
+    return;
+  }
+  $('chatWallpaperInput')?.click();
+};
+
 window.handleChatWallpaperSelect = event => {
+  if (!hasCreatorProAccess()) {
+    if (typeof window.qgToast === 'function') window.qgToast('Custom Chat Wallpapers are exclusive to Creator Pro 👑');
+    openVerifiedPlansModal();
+    return;
+  }
   const file = event?.target?.files?.[0];
   if (!file) return;
   const reader = new FileReader();
@@ -8930,6 +8945,7 @@ window.openVerifiedPlansModal = async () => {
           <li>📈 <b>Reels &amp; Explore Discovery Tools</b> for creators</li>
           <li>🗓️ <b>Scheduled Posts &amp; Drafts</b> for batch content</li>
           <li>📊 <b>Creator Insights &amp; Broadcast Channels</b></li>
+          <li>🎨 <b>Custom Chat Wallpapers</b> (1080×1920 Gallery Background)</li>
         </ul>
         <button type="button" class="btn" style="background:linear-gradient(90deg,#0095f6,#833ab4)" onclick="activateVerifiedPlan('creator_pro_review', 365, 'creator_699')">Request Creator Pro Review</button>
       </div>

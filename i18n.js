@@ -200,6 +200,8 @@ const EN_TO_HI = {
   'Typing...': 'लिख रहे हैं...',
   'Active now • Tap for info': 'अभी सक्रिय • जानकारी के लिए टैप करें',
   'Chat Details': 'चैट विवरण',
+  'Active now': 'अभी सक्रिय',
+  'Offline': 'ऑफ़लाइन',
   'Tap for details': 'विवरण के लिए टैप करें',
   'Offline • Tap for details': 'ऑफ़लाइन • विवरण के लिए टैप करें',
   '● Active now': '● अभी सक्रिय',
@@ -335,9 +337,9 @@ function translateDynamicString(raw) {
   if ((m = trimmed.match(/^Current Status:\s*(.+)$/i))) {
     return s.replace(trimmed, `वर्तमान स्थिति: ${translateDynamicString(m[1])}`);
   }
-  if ((m = trimmed.match(/^Active\s+(\d+\s*[smhd]|just now)\s+ago\s*•\s*Tap for details$/i))) {
+  if ((m = trimmed.match(/^Active\s+(\d+\s*[smhd]|just now)\s+ago(?:\s*•\s*Tap for details)?$/i))) {
     const unit = m[1].replace('s', ' सेकंड').replace('m', ' मिनट').replace('h', ' घंटे').replace('d', ' दिन');
-    return s.replace(trimmed, `${unit} पहले सक्रिय • विवरण के लिए टैप करें`);
+    return s.replace(trimmed, `${unit} पहले सक्रिय`);
   }
   if ((m = trimmed.match(/^•\s*Tap for details$/i))) {
     return s.replace(trimmed, '• विवरण के लिए टैप करें');
