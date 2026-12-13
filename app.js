@@ -892,7 +892,7 @@ window.openAccountControlModal = (focusMode = 'both') => {
 
     <div class="card" style="margin:0 0 12px;padding:12px;border:${disableBorder}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
-        <b>⏸️ Deactivate account</b>
+        <b style="display:inline-flex;align-items:center;gap:6px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg> Deactivate account</b>
         <span class="xs" style="background:rgba(245,158,11,0.14);color:#b45309;padding:2px 8px;border-radius:999px;font-weight:700">Temporary</span>
       </div>
       <div class="xs muted" style="margin-bottom:8px;line-height:1.45">Deactivating your account is temporary. Your profile, posts, reels, and stories will be hidden until you log back in to reactivate anytime.</div>
@@ -903,16 +903,16 @@ window.openAccountControlModal = (focusMode = 'both') => {
         <option value="Want to remove something">Reason: Want to remove something</option>
         <option value="Other">Reason: Something else</option>
       </select>
-      <button type="button" id="confirmDisableAccountBtn" class="btn" style="background:#f59e0b;color:#111827;font-weight:700" onclick="disableMyAccountTemporarily()">Temporarily Disable Account</button>
+      <button type="button" id="confirmDisableAccountBtn" class="btn qg-set-btn" style="background:#f59e0b !important;color:#111827 !important;font-weight:700" onclick="disableMyAccountTemporarily()">Temporarily Disable Account</button>
     </div>
 
     <div class="card" style="margin:0;padding:12px;border:${deleteBorder}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
-        <b style="color:#dc2626">🗑️ Delete account</b>
+        <b style="color:#dc2626;display:inline-flex;align-items:center;gap:6px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> Delete account</b>
         <span class="xs" style="background:rgba(220,38,38,0.12);color:#dc2626;padding:2px 8px;border-radius:999px;font-weight:700">Permanent</span>
       </div>
       <div class="xs muted" style="margin-bottom:10px;line-height:1.45">Deleting your account is permanent. When you delete your IndiaGram account, your profile, photos, reels, stories, and login access will be permanently removed.</div>
-      <button type="button" id="modalDeleteAccountBtn" class="btn" style="background:#dc2626;color:#fff;font-weight:700" onclick="deleteMyAccountPermanently()">Delete Account Permanently</button>
+      <button type="button" id="modalDeleteAccountBtn" class="btn qg-set-btn" style="background:#dc2626 !important;color:#fff !important;font-weight:700" onclick="deleteMyAccountPermanently()">Delete Account Permanently</button>
     </div>
   `;
   $('accountControlModal')?.classList.add('show');
@@ -957,7 +957,7 @@ window.deleteMyAccountPermanently = async () => {
   if (!confirm('Permanently delete your IndiaGram account? Your profile, posts, stories, and login access will be deleted and cannot be undone.')) return;
   if (!confirm('Final confirmation: Delete your IndiaGram account forever?')) return;
 
-  const btn = $('deleteAccountBtn');
+  const btn = $('modalDeleteAccountBtn') || $('deleteAccountBtn');
   if (btn) {
     btn.disabled = true;
     btn.textContent = 'Deleting account...';
