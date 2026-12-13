@@ -3,6 +3,15 @@ import { GoogleAuth } from "@codetrix-studio/capacitor-google-auth";
 import { initializeApp } from "firebase/app";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithCredential, signInWithPopup, onAuthStateChanged, signOut, getRedirectResult, sendPasswordResetEmail, deleteUser, EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, query, where, orderBy, limit, serverTimestamp, updateDoc, deleteDoc, onSnapshot, arrayUnion, arrayRemove } from "firebase/firestore";
+import { initAppLanguage, setAppLanguage, getAppLanguage, applyAppLanguage } from "./i18n.js";
+
+window.setAppLanguage = setAppLanguage;
+window.getAppLanguage = getAppLanguage;
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => initAppLanguage());
+} else {
+  initAppLanguage();
+}
 
 const firebaseConfig = {
   apiKey: "AIzaSyDL3otcaTjCGQ0JQAieCHIpXHkf6fNggBU",
@@ -871,7 +880,8 @@ window.go = id => {
   if (id === 'profile') loadProfile();
   if (id === 'notifications') { loadRequests(); loadActivity(); }
   if (id === 'reels') loadReels();
-  if (id === 'settings' || id === 'settingsAccount' || id === 'settingsPrivacy') { syncSubscriptionUI(); }
+  if (id === 'settings' || id === 'settingsAccount' || id === 'settingsPrivacy' || id === 'settingsLanguage') { syncSubscriptionUI(); }
+  if (getAppLanguage() === 'hi') setTimeout(() => applyAppLanguage(document.body), 20);
   if (typeof window.qgRefreshIncomingVisibility === 'function') window.qgRefreshIncomingVisibility();
 };
 

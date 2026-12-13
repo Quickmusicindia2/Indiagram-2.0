@@ -883,13 +883,13 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
 #navProfileTab.active::after { display: none; }
 </style>
 <style id="qg-settings-top-ui">
-  #settings .card, #settingsAccount .card, #settingsAbout .card, #settingsPrivacy .card { border-radius:18px !important; overflow:hidden !important; box-shadow:0 2px 14px rgba(0,0,0,.06) !important; border:1px solid #efefef !important; }
-  #settings .row, #settingsAccount .row, #settingsAbout .row, #settingsPrivacy .row { padding:14px 12px !important; border-bottom:1px solid #f2f2f2 !important; display:flex; align-items:center !important; justify-content:space-between !important; gap:10px !important; font-size:14.5px !important; }
-  #settings .row.hidden, #settingsAccount .row.hidden, #settingsAbout .row.hidden, #settingsPrivacy .row.hidden { display:none !important; }
-  #settings .row:last-of-type, #settingsAccount .row:last-of-type, #settingsAbout .row:last-of-type, #settingsPrivacy .row:last-of-type { border-bottom:none !important; }
-  #settings .row:active, #settingsAccount .row:active, #settingsAbout .row:active, #settingsPrivacy .row:active { background:#fafafa !important; }
-  #settings .row .btn2, #settingsAccount .row .btn2, #settingsAbout .row .btn2, #settingsPrivacy .row .btn2 { border-radius:10px !important; font-weight:600 !important; padding:8px 14px !important; min-width:72px !important; }
-  #settings .title-bar, #settingsAccount .title-bar, #settingsAbout .title-bar, #settingsPrivacy .title-bar { position:sticky !important; top:0 !important; z-index:5 !important; padding:12px !important; font-weight:800 !important; font-size:17px !important; }
+  #settings .card, #settingsAccount .card, #settingsAbout .card, #settingsPrivacy .card, #settingsLanguage .card { border-radius:18px !important; overflow:hidden !important; box-shadow:0 2px 14px rgba(0,0,0,.06) !important; border:1px solid #efefef !important; }
+  #settings .row, #settingsAccount .row, #settingsAbout .row, #settingsPrivacy .row, #settingsLanguage .row { padding:14px 12px !important; border-bottom:1px solid #f2f2f2 !important; display:flex; align-items:center !important; justify-content:space-between !important; gap:10px !important; font-size:14.5px !important; }
+  #settings .row.hidden, #settingsAccount .row.hidden, #settingsAbout .row.hidden, #settingsPrivacy .row.hidden, #settingsLanguage .row.hidden { display:none !important; }
+  #settings .row:last-of-type, #settingsAccount .row:last-of-type, #settingsAbout .row:last-of-type, #settingsPrivacy .row:last-of-type, #settingsLanguage .row:last-of-type { border-bottom:none !important; }
+  #settings .row:active, #settingsAccount .row:active, #settingsAbout .row:active, #settingsPrivacy .row:active, #settingsLanguage .row:active { background:#fafafa !important; }
+  #settings .row .btn2, #settingsAccount .row .btn2, #settingsAbout .row .btn2, #settingsPrivacy .row .btn2, #settingsLanguage .row .btn2 { border-radius:10px !important; font-weight:600 !important; padding:8px 14px !important; min-width:72px !important; }
+  #settings .title-bar, #settingsAccount .title-bar, #settingsAbout .title-bar, #settingsPrivacy .title-bar, #settingsLanguage .title-bar { position:sticky !important; top:0 !important; z-index:5 !important; padding:12px !important; font-weight:800 !important; font-size:17px !important; }
   .qg-set-item { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }
   .qg-set-ico { width:32px; height:32px; border-radius:10px; background:rgba(128,128,128,0.1); display:grid; place-items:center; flex-shrink:0; color:var(--txt); }
   .qg-set-ico svg { width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -1519,6 +1519,16 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
       </div>
       <button id="themeToggleBtn" type="button" class="btn2" onclick="toggleAppTheme()">☀️ Light Mode</button>
     </div>
+    <div class="row" style="cursor:pointer" onclick="go('settingsLanguage')">
+      <div class="qg-set-item">
+        <span class="qg-set-ico" style="color:#2563eb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        <div style="min-width:0">
+          <span>Language</span>
+          <div class="xs muted">App display language (English / Hindi)</div>
+        </div>
+      </div>
+      <button id="langCurrentBtn" type="button" class="btn2" onclick="event.stopPropagation();go('settingsLanguage')">English ›</button>
+    </div>
     <div class="row">
       <div class="qg-set-item">
         <span class="qg-set-ico"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>
@@ -1648,6 +1658,33 @@ body.light-theme .subtab.active{color:#0f172a;border-bottom:2.5px solid #ff8000}
         </div>
       </div>
       <button id="privacyPrivateBtn" type="button" class="btn2" onclick="event.stopPropagation();setAccountPrivacy(true)">Select</button>
+    </div>
+  </div>
+</section>
+
+<!-- Settings -> Language -->
+<section id="settingsLanguage" class="screen">
+  <div class="title-bar"><div style="display:flex;align-items:center;gap:12px"><button class="h-btn" onclick="go('settings')" style="display:flex;align-items:center;justify-content:center;padding:4px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button><span style="font-size:18px;font-weight:700">Language</span></div></div>
+  <div class="card">
+    <div class="row" style="cursor:pointer" onclick="setAppLanguage('en')">
+      <div class="qg-set-item">
+        <span class="qg-set-ico" style="color:#2563eb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        <div style="min-width:0">
+          <b data-no-i18n="1">English</b>
+          <div class="xs muted" data-no-i18n="1">Default • Pure English interface</div>
+        </div>
+      </div>
+      <button id="langEnBtn" type="button" class="btn2 active-state" data-no-i18n="1" onclick="event.stopPropagation();setAppLanguage('en')">Selected ✓</button>
+    </div>
+    <div class="row" style="cursor:pointer" onclick="setAppLanguage('hi')">
+      <div class="qg-set-item">
+        <span class="qg-set-ico" style="color:#ff8000"><svg viewBox="0 0 24 24"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg></span>
+        <div style="min-width:0">
+          <b data-no-i18n="1">हिन्दी (Hindi)</b>
+          <div class="xs muted" data-no-i18n="1">शुद्ध हिन्दी • Pure Hindi interface</div>
+        </div>
+      </div>
+      <button id="langHiBtn" type="button" class="btn2" onclick="event.stopPropagation();setAppLanguage('hi')">Select</button>
     </div>
   </div>
 </section>
