@@ -66,14 +66,12 @@ jobs:
           echo "========== LOGO FIX =========="
           if [ ! -f "assets/icon.png" ]; then echo "assets/icon.png nahi mila - logo fix skip"; else
             echo "assets/icon.png mil gaya - ab har mipmap me wahi logo lagayenge"
-            # PIL pehle se installed nahi hota, isliye pehle install karo - yahi error tha
             pip3 install --quiet pillow || pip install --quiet pillow || true
             python3 - << 'PY'
           from PIL import Image
           import os
           src="assets/icon.png"
           im=Image.open(src).convert("RGBA")
-          # sizes: (folder, size)
           sizes=[("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]
           for folder, sz in sizes:
             for base in ["android/app/src/main/res", "android/app/src/main/res"]:
@@ -82,70 +80,68 @@ jobs:
               out=im.resize((sz,sz), Image.LANCZOS)
               out.save(os.path.join(p,"ic_launcher.png"))
               out.save(os.path.join(p,"ic_launcher_round.png"))
-              # foreground for adaptive icon
               out.save(os.path.join(p,"ic_launcher_foreground.png"))
           print("Logo applied to all mipmap folders")
           PY
-            # Agar phir bhi PIL fail ho, to bina resize ke hi copy kar do - build rukega nahi
             if [ ! -f "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" ]; then
               for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "android/app/src/main/res/mipmap-$d"; cp assets/icon.png "android/app/src/main/res/mipmap-$d/ic_launcher.png"; cp assets/icon.png "android/app/src/main/res/mipmap-$d/ic_launcher_round.png"; cp assets/icon.png "android/app/src/main/res/mipmap-$d/ic_launcher_foreground.png"; done
               echo "Fallback copy done - logo lag gaya bina resize ke"
             fi
             ls -l android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
           fi
-      # ===== FINAL FIX - Secret wali chabi hi use hogi, nayi nahi banegi =====
+      # ===== FIXED - Secret wali chabi hi use hogi, nayi nahi banegi =====
+      # Secrets chahiye: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS
+      # KEY_ALIAS = Indiagram (nayi chabi wala)
       - name: Restore Keystore From Secret And Force It Everywhere
         run: |
-          echo "========== SECRET -> KEYSTORE (E9) =========="
-          # 1. Secret Base64 text se keystore banao - yahi ek sach hai
+          echo "========== SECRET -> KEYSTORE (FIXED) =========="
           B64_CLEAN=$(printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '[:space:]')
           if [ -z "$B64_CLEAN" ]; then echo "ERROR: KEYSTORE_BASE64 empty hai"; exit 1; fi
+          if [ -z "${{ secrets.KEYSTORE_PASSWORD }}" ]; then echo "ERROR: KEYSTORE_PASSWORD secret khaali hai"; exit 1; fi
+          if [ -z "${{ secrets.KEY_ALIAS }}" ]; then echo "ERROR: KEY_ALIAS secret khaali hai"; exit 1; fi
           mkdir -p /tmp/qgkey "$HOME/.android" android/app
           printf '%s' "$B64_CLEAN" | base64 -d > /tmp/qgkey/restored.keystore
           echo "Restored keystore SHA (yehi sahi SHA hai):"
-          keytool -list -v -keystore /tmp/qgkey/restored.keystore -storepass android 2>/dev/null | grep -A1 "SHA1"
-          # 2. Gradle jahan-jahan dekh sakta hai, har jagah WAHI file copy karo
-          # Isse Gradle ke paas nayi chabi banane ka mauka hi nahi bachega
+          keytool -list -v -keystore /tmp/qgkey/restored.keystore -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -alias "${{ secrets.KEY_ALIAS }}" | grep -A1 "SHA1"
+          # SHA ko file me save karo taaki Verify step wahi SHA use kare, purani E9 wali nahi
+          keytool -list -v -keystore /tmp/qgkey/restored.keystore -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -alias "${{ secrets.KEY_ALIAS }}" | grep "SHA1:" | head -n 1 | sed 's/.*SHA1: *//' | tr -d ' ' | tr 'a-f' 'A-F' > /tmp/qgkey/expected_sha.txt
+          cat /tmp/qgkey/expected_sha.txt
           rm -f "$HOME/.android/debug.keystore" android/app/debug.keystore android/debug.keystore
           cp /tmp/qgkey/restored.keystore "$HOME/.android/debug.keystore"
           cp /tmp/qgkey/restored.keystore android/app/debug.keystore
           cp /tmp/qgkey/restored.keystore android/debug.keystore
-          # ANDROID_HOME / SDK wali jagah bhi wahi file
           if [ -n "$ANDROID_HOME" ]; then mkdir -p "$ANDROID_HOME/.android"; cp /tmp/qgkey/restored.keystore "$ANDROID_HOME/.android/debug.keystore" || true; fi
           if [ -n "$ANDROID_SDK_ROOT" ]; then mkdir -p "$ANDROID_SDK_ROOT/.android"; cp /tmp/qgkey/restored.keystore "$ANDROID_SDK_ROOT/.android/debug.keystore" || true; fi
-          # 3. Gradle ko zabardasti batao - isi keystore se sign karna hai
           echo "android.injected.signing.store.file=$HOME/.android/debug.keystore" >> android/gradle.properties
-          echo "android.injected.signing.store.password=android" >> android/gradle.properties
-          echo "android.injected.signing.key.alias=androiddebugkey" >> android/gradle.properties
-          echo "android.injected.signing.key.password=android" >> android/gradle.properties
+          echo "android.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }}" >> android/gradle.properties
+          echo "android.injected.signing.key.alias=${{ secrets.KEY_ALIAS }}" >> android/gradle.properties
+          echo "android.injected.signing.key.password=${{ secrets.KEYSTORE_PASSWORD }}" >> android/gradle.properties
           echo "Copied to all locations. Ab Gradle ke paas nayi chabi banane ka option nahi hai."
           ls -l "$HOME/.android/debug.keystore" android/app/debug.keystore
+          # Verify step ke liye SHA ko android folder me bhi copy karo
+          cp /tmp/qgkey/expected_sha.txt android/expected_sha.txt
       - name: Build Debug APK - Only With Restored Keystore
         run: |
-          # Daemon purana keystore na pakde, isliye pehle daemon band karo (android folder se)
           cd android
           chmod +x gradlew
           ./gradlew --stop || true
-          # Build - upar wali injected signing properties se hi sign hoga
-          ./gradlew assembleDebug -Pandroid.injected.signing.store.file="$HOME/.android/debug.keystore" -Pandroid.injected.signing.store.password=android -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android
-      - name: Verify Built APK - SHA Must Be E9, Else FAIL
+          ./gradlew assembleDebug -Pandroid.injected.signing.store.file="$HOME/.android/debug.keystore" -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" -Pandroid.injected.signing.key.password="${{ secrets.KEYSTORE_PASSWORD }}"
+      - name: Verify Built APK - SHA Must Match Secret Keystore, Else FAIL
         run: |
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
           echo "========== VERIFY - APK SHA vs SECRET SHA =========="
           ACTUAL_SHA=$(keytool -printcert -jarfile "$APK_PATH" 2>/dev/null | grep -i "SHA1" | head -n 1 | sed 's/.*SHA1: *//' | tr -d ' ' | tr 'a-f' 'A-F')
-          # keytool kabhi-kabhi SHA1 ko alag format me deta hai, isliye fingerprints wali line bhi check karo
           if [ -z "$ACTUAL_SHA" ]; then
             ACTUAL_SHA=$(keytool -printcert -jarfile "$APK_PATH" 2>/dev/null | grep -A2 "Certificate fingerprints" | grep "SHA1" | sed 's/.*SHA1: *//' | tr -d ' ' | tr 'a-f' 'A-F')
           fi
-          EXPECTED_SHA="E9:5C:E3:62:67:F6:E7:2E:E5:44:17:A6:78:0B:F9:52:0C:3C:F5:BE"
-          # Colon hatakar compare karo (format alag ho sakta hai)
+          # Purani A5 wali SHA hardcode nahi hai - Secret wali chabi se hi SHA nikalte hain
+          EXPECTED_SHA=$(cat android/expected_sha.txt 2>/dev/null || cat /tmp/qgkey/expected_sha.txt)
           ACTUAL_NOCOLON=$(echo "$ACTUAL_SHA" | tr -d ':')
           EXPECTED_NOCOLON=$(echo "$EXPECTED_SHA" | tr -d ':')
           echo "Secret wali SHA (sahi): $EXPECTED_SHA"
           echo "APK wali SHA (bani hui): $ACTUAL_SHA"
           if [ "$ACTUAL_NOCOLON" != "$EXPECTED_NOCOLON" ]; then
             echo "FAIL: APK ka SHA Secret wale SHA se alag hai! Naya SHA ban gaya - is APK ko upload mat karo."
-            echo "Ye build galat hai, isko fail kar rahe hain taaki galat APK tujhe mile hi nahi."
             exit 1
           fi
           echo "PASS: APK ka SHA Secret wale SHA se match ho gaya. Ab Login chalega."
